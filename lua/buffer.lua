@@ -19,7 +19,11 @@ end
 ---@return string
 function M.dirname(buffer)
   return M.netrw_dir(buffer)
-    or vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buffer), ":p:h")
+    or M.fugitive_summary(buffer)
+    or vim.fn.fnamemodify(
+      vim.fn.FugitiveReal(vim.api.nvim_buf_get_name(buffer)),
+      ":p:h"
+    )
 end
 
 ---@param buffer integer
@@ -35,6 +39,16 @@ function M.netrw_dir(buffer)
   else
     return nil
   end
+end
+
+---@param buffer integer
+---@return string|nil
+function M.fugitive_summary(buffer)
+  if vim.bo[buffer].filetype ~= "fugitive" then
+    return nil
+  end
+
+  return vim.fn.FugitiveWorkTree(vim.b[buffer].git_dir)
 end
 
 ---@param buffer integer

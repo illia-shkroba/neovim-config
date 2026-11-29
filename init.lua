@@ -271,13 +271,7 @@ local function set_bindings()
 
   -- cwd
   local function step_into_buffer_dir()
-    local src_dir, dest_dir = vim.fn.getcwd(), buffer.name(0)
-    local step = path.step_into(src_dir, dest_dir)
-    if vim.fn.isdirectory(step) == 1 then
-      return step
-    else
-      return vim.fs.dirname(step)
-    end
+    return path.step_into(vim.fn.getcwd(), buffer.dirname(0))
   end
 
   vim.keymap.set("n", [[<leader>-d]], function()
@@ -1156,7 +1150,7 @@ local function set_bindings()
     { desc = "List diagnostics for current buffer" }
   )
   vim.keymap.set("n", [[<leader>fF]], function()
-    fzf.files { cwd = vim.fs.dirname(vim.api.nvim_buf_get_name(0)) }
+    fzf.files { cwd = buffer.dirname(0) }
   end, { desc = "List files relative to current buffer" })
   vim.keymap.set(
     "n",
@@ -1773,12 +1767,12 @@ local function set_bindings()
     tmux.run { "split-window", "-h", "-c", vim.fn.getcwd() }
   end, { desc = "Spawn new tmux pane horizontally" })
   vim.keymap.set("n", [[<leader>c"]], function()
-    tmux.run { "split-window", "-v", "-c", vim.fn.expand "%:p:h" }
+    tmux.run { "split-window", "-v", "-c", buffer.dirname(0) }
   end, {
     desc = "Spawn new tmux pane vertically with buffer's parent directory as CWD",
   })
   vim.keymap.set("n", [[<leader>c%]], function()
-    tmux.run { "split-window", "-h", "-c", vim.fn.expand "%:p:h" }
+    tmux.run { "split-window", "-h", "-c", buffer.dirname(0) }
   end, {
     desc = "Spawn new tmux pane horizontally with buffer's parent directory as CWD",
   })
