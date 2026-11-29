@@ -347,6 +347,15 @@ local function set_bindings()
   vim.keymap.set("n", [[<leader>mb]], function()
     scratch_tmux.edit()
   end, { desc = "Paste tmux buffer's contents in a scratch window" })
+  vim.keymap.set("n", [[<leader>mc]], function()
+    scratch_tmux.capture "{last}"
+  end, { desc = "Paste last tmux pane's contents in a scratch window" })
+  vim.keymap.set("n", [[<leader>mC]], function()
+    local pane = tmux.pick_pane()
+    if pane then
+      scratch_tmux.capture(pane)
+    end
+  end, { desc = "Paste picked tmux pane's contents in a scratch window" })
   vim.keymap.set("n", [[<leader>md]], function()
     local buffer_ = scratch.open()
     vim.opt_local.statusline = "date " .. status.statusline

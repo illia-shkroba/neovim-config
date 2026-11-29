@@ -26,4 +26,33 @@ function M.edit(buffer_name)
   return buffer_
 end
 
+---@param pane string
+---@return integer?
+function M.capture(pane)
+  -- Resolve targets like "{last}" to an ID for the 'statusline'.
+  local pane_id = vim.trim(
+    tmux.run { "display-message", "-p", "-t", pane, "#{pane_id}" } or ""
+  )
+  if pane_id == "" then
+    return nil
+  end
+
+  local lines = tmux.capture(pane_id)
+  if not lines then
+    return nil
+  end
+
+  local buffer_ = scratch.open()
+  -- Pane ID starts with "%" which is special in 'statusline'.
+  vim.opt_local.statusline = "tmux-pane "
+    .. pane_id:gsub("%%", "%%%%")
+    .. " "
+    .. status.statusline
+
+  vim.api.nvim_buf_set_lines(buffer_, 0, 1, false, lines)
+  vim.cmd.normal { [[G]], bang = true }
+
+  return buffer_
+end
+
 return M
