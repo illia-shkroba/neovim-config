@@ -189,16 +189,16 @@ local function strip_entry(e)
   return stripped:match(".*" .. utils.nbsp .. "(.*)") or stripped
 end
 
----@param e string
----@return string
-local function absolute_path_from_entry(e)
-  return path.entry_to_file(e:match "[^\t]+$" or e, { cwd = utils.cwd() }).path
-end
-
 ---@param selected table<integer, string>
 ---@return nil
 function M.yank(selected)
   register.put([["]], vim.tbl_map(strip_entry, selected))
+end
+
+---@param e string
+---@return string
+local function absolute_path_from_entry(e)
+  return path.entry_to_file(e:match "[^\t]+$" or e, { cwd = utils.cwd() }).path
 end
 
 ---@param selected table<integer, string>
