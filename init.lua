@@ -1782,6 +1782,39 @@ local function set_bindings()
   end, {
     desc = "Spawn new tmux pane horizontally with buffer's parent directory as CWD",
   })
+  vim.keymap.set(
+    { "n", "v" },
+    [[<leader>!]],
+    operator.expr {
+      function_ = function(region_)
+        tmux.send("{last}", region_.lines, region_.type_ == "line")
+      end,
+      readonly = true,
+    },
+    { expr = true, desc = "Send selection to last tmux pane" }
+  )
+  vim.keymap.set("n", [[<leader>!!]], [[<leader>!_]], {
+    remap = true,
+    desc = "Send [count] lines to last tmux pane",
+  })
+  vim.keymap.set(
+    { "n", "v" },
+    [[<leader>@]],
+    operator.expr {
+      function_ = function(region_)
+        local pane = tmux.pick_pane()
+        if pane then
+          tmux.send(pane, region_.lines, region_.type_ == "line")
+        end
+      end,
+      readonly = true,
+    },
+    { expr = true, desc = "Send selection to picked tmux pane" }
+  )
+  vim.keymap.set("n", [[<leader>@@]], [[<leader>@_]], {
+    remap = true,
+    desc = "Send [count] lines to picked tmux pane",
+  })
 
   -- undo
   vim.keymap.set(
