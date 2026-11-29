@@ -41,7 +41,7 @@ end
 
 --- Yank text from the lines pointed at by the quickfix or location list into `opts.register`.
 --- With `opts.match`, yanks each match of the `/` register rather than the whole line.
----@param opts { type: "quickfix" | "location", match: boolean, register: string }
+---@param opts { type: "quickfix"|"location", match: boolean, register: string }
 ---@return nil
 local function list_yank(opts)
   if vim.fn.getreg "/" == "" then

@@ -5,7 +5,7 @@ local region = require "text.region"
 
 -- The `cursor_begin` is where the text replaced by the completion begins, as
 -- captured by `completion_expr`.
----@param cursor_begin table<integer, integer>
+---@param cursor_begin integer[]
 ---@param prioritize_init boolean
 ---@return nil
 function M.completion(cursor_begin, prioritize_init)

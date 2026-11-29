@@ -37,7 +37,7 @@ function M.normalize(register)
 end
 
 ---@param register string
----@param lines table<integer, string>
+---@param lines string[]
 ---@param regtype? Regtype
 ---@return nil
 function M.put(register, lines, regtype)

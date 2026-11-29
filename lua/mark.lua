@@ -12,8 +12,8 @@ local M = {}
 
 ---@class FrozenMark
 ---@field name string
----@field adjustment? fun(Mark): Position
----@field on_error? fun(Mark): Position
+---@field adjustment? fun(mark: Mark): Position
+---@field on_error? fun(mark: Mark): Position
 
 ---@class FrozenMarks
 ---@field buffer_number integer

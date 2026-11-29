@@ -1,7 +1,7 @@
 local M = {}
 
 ---@param args string[]
----@param opts vim.SystemOpts?
+---@param opts? vim.SystemOpts
 ---@return string?
 function M.run(args, opts)
   local command = vim.list_extend({ "tmux" }, args)

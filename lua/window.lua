@@ -2,7 +2,7 @@ local M = {}
 
 ---Move `window` to a vertical split right of the last accessed window.
 ---@param window integer
----@return integer|nil
+---@return integer?
 function M.to_vertical(window)
   local last_accessed_window = vim.api.nvim_win_call(window, function()
     return vim.fn.win_getid(vim.fn.winnr "#")

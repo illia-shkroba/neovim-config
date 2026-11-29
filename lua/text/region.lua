@@ -7,10 +7,10 @@ local M = {}
 ---@field line_end integer 1-based inclusive.
 ---@field column_end integer 0-based inclusive.
 ---@field type_ "line"|"char"|"block"|"block_newline"
----@field lines table<integer, string>
+---@field lines string[]
 
 ---@param region Region
----@param target table<integer, string>
+---@param target string[]
 ---@return Region
 local function substitute_linewise(region, target)
   vim.api.nvim_buf_set_lines(
@@ -30,7 +30,7 @@ local function substitute_linewise(region, target)
 end
 
 ---@param region Region
----@param target table<integer, string>
+---@param target string[]
 ---@return Region
 local function substitute_charwise(region, target)
   vim.api.nvim_buf_set_text(
@@ -64,7 +64,7 @@ local function substitute_charwise(region, target)
 end
 
 ---@param region Region
----@param target table<integer, string>
+---@param target string[]
 ---@return Region
 local function substitute_blockwise_with_line_ends(region, target)
   local buffer_lines = vim.api.nvim_buf_get_lines(
@@ -103,7 +103,7 @@ local function substitute_blockwise_with_line_ends(region, target)
 end
 
 ---@param region Region
----@param target table<integer, string>
+---@param target string[]
 ---@return Region
 local function substitute_blockwise_normal(region, target)
   local buffer_lines = vim.api.nvim_buf_get_lines(
@@ -157,7 +157,7 @@ local function substitute_blockwise_normal(region, target)
 end
 
 ---@param region Region
----@param target table<integer, string>
+---@param target string[]
 ---@return Region
 function M.substitute(region, target)
   if region.type_ == "line" then
@@ -180,7 +180,7 @@ function M.substitute(region, target)
 end
 
 ---@param region Region
----@return table<integer, string>
+---@return string[]
 local function truncate_charwise(region)
   local lines = region.lines
 
@@ -195,7 +195,7 @@ local function truncate_charwise(region)
 end
 
 ---@param region Region
----@return table<integer, string>
+---@return string[]
 local function truncate_blockwise_with_line_ends(region)
   local truncated_lines = {}
   for _, line in pairs(region.lines) do
@@ -205,7 +205,7 @@ local function truncate_blockwise_with_line_ends(region)
 end
 
 ---@param region Region
----@return table<integer, string>
+---@return string[]
 local function truncate_blockwise_normal(region)
   local truncated_lines = {}
   for _, line in pairs(region.lines) do
@@ -218,7 +218,7 @@ local function truncate_blockwise_normal(region)
 end
 
 ---@param region Region
----@return table<integer, string>
+---@return string[]
 local function truncate(region)
   if region.type_ == "line" then
     return region.lines

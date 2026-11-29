@@ -3,7 +3,7 @@ local M = {}
 local region = require "text.region"
 
 ---@param region_ Region
----@return string|nil
+---@return string?
 local function operatorfunc_(region_)
   return nil
 end
@@ -99,7 +99,7 @@ function M.operatorfunc(type_)
   end
 end
 
----@param opts {function_: fun(Region): (string|nil), readonly?: boolean, force_type?: "line"|"char"|"block"}
+---@param opts {function_: fun(region: Region): (string?), readonly?: boolean, force_type?: "line"|"char"|"block"}
 ---@return fun(): string
 function M.expr(opts)
   return function()

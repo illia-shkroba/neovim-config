@@ -1445,7 +1445,7 @@ local function set_bindings()
   })
 
   -- search
-  ---@param opts { type: "quickfix" | "location" }
+  ---@param opts { type: "quickfix"|"location" }
   ---@return nil
   local function global_list_match(opts)
     local pattern = vim.fn.getreg "/"
@@ -1847,9 +1847,9 @@ end
 set_bindings()
 
 local function set_commands()
-  --- @param buffer_ integer
-  --- @param dest string
-  --- @return string
+  ---@param buffer_ integer
+  ---@param dest string
+  ---@return string
   local function move_target(buffer_, dest)
     local stat = vim.uv.fs_stat(dest)
     if stat and stat.type == "directory" or vim.fs.basename(dest) == "" then

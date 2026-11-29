@@ -121,7 +121,7 @@ function M.refresh(tracked)
 end
 
 ---@param tracked TrackedRegion
----@param target table<integer, string>
+---@param target string[]
 ---@return nil
 function M.substitute(tracked, target)
   M.refresh(tracked)
@@ -201,7 +201,7 @@ function M.from_region(region_)
 end
 
 ---@param tracked TrackedRegion
----@return table<integer, string>
+---@return string[]
 function M.lines(tracked)
   M.refresh(tracked)
   return tracked.region.lines

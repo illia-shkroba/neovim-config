@@ -27,7 +27,7 @@ function M.dirname(buffer)
 end
 
 ---@param buffer integer
----@return string|nil
+---@return string?
 function M.netrw_dir(buffer)
   if vim.bo[buffer].filetype ~= "netrw" then
     return nil
@@ -42,7 +42,7 @@ function M.netrw_dir(buffer)
 end
 
 ---@param buffer integer
----@return string|nil
+---@return string?
 function M.fugitive_summary(buffer)
   if vim.bo[buffer].filetype ~= "fugitive" then
     return nil

@@ -98,8 +98,8 @@ function M.bind_substitute_origin(substitute_origin_input)
     once = true,
   })
 
-  ---@param lines table<integer, string>
-  ---@return table<integer, string>
+  ---@param lines string[]
+  ---@return string[]
   local function normalize_substitution(lines)
     if #lines == 1 and lines[1] == "" then
       return {}
@@ -108,7 +108,7 @@ function M.bind_substitute_origin(substitute_origin_input)
     end
   end
 
-  ---@return table<integer, string>
+  ---@return string[]
   local function scratch_lines()
     return normalize_substitution(
       vim.api.nvim_buf_get_lines(

@@ -4,7 +4,7 @@ local scratch = require "scratch"
 local status = require "status"
 local tmux = require "tmux"
 
----@param buffer_name string?
+---@param buffer_name? string
 ---@return integer?
 function M.edit(buffer_name)
   local args = { "show-buffer" }

@@ -3,7 +3,7 @@ local M = {}
 local config = vim.fn.stdpath "config"
 
 ---@param path string
----@return table|nil
+---@return table?
 local function read(path)
   local handle = io.open(path)
 
@@ -41,7 +41,7 @@ end
 
 ---@param nvim_filetype string
 ---@param filename string
----@return table<integer, string>
+---@return string[]
 function M.match_rg(nvim_filetype, filename)
   local rg_matches = M.nvim_to_rg[nvim_filetype]
   if rg_matches == nil then

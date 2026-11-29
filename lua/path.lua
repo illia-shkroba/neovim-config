@@ -1,7 +1,7 @@
 local M = {}
 
----@param xs table<integer, string>
----@param ys table<integer, string>
+---@param xs string[]
+---@param ys string[]
 ---@return integer
 local function prefix_length(xs, ys)
   local n = math.min(#xs, #ys)

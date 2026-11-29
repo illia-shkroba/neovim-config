@@ -16,10 +16,10 @@ local utils = require "fzf-lua.utils"
 ---@alias GrepMode "escaped"|"regex"|"literal"
 
 ---@param picker any
----@param search string|nil
----@param matching_filetypes table<integer, string>|nil
----@param query string|nil
----@param mode GrepMode|nil
+---@param search? string
+---@param matching_filetypes? string[]
+---@param query? string
+---@param mode? GrepMode
 ---@return nil
 local function grep_by_filetype(picker, search, matching_filetypes, query, mode)
   if matching_filetypes == nil then
@@ -103,7 +103,7 @@ local function grep_by_filetype(picker, search, matching_filetypes, query, mode)
   }
 end
 
----@param opts table<string, any>|nil
+---@param opts table<string, any>?
 ---@return nil
 function M.rg_filetypes(opts)
   opts = opts or {}
@@ -118,29 +118,29 @@ function M.rg_filetypes(opts)
   fzf.fzf_exec(all_filetypes, opts)
 end
 
----@param search string|nil
----@param matching_filetypes table<integer, string>|nil
+---@param search? string
+---@param matching_filetypes? string[]
 ---@return nil
 function M.grep_by_filetype(search, matching_filetypes)
   grep_by_filetype(fzf.grep, search, matching_filetypes)
 end
 
----@param matching_filetypes table<integer, string>|nil
+---@param matching_filetypes? string[]
 ---@return nil
 function M.live_grep_by_filetype(matching_filetypes)
   grep_by_filetype(fzf.live_grep, nil, matching_filetypes)
 end
 
----@param matching_filetypes table<integer, string>|nil
+---@param matching_filetypes? string[]
 ---@return nil
 function M.grep_cword_by_filetype(matching_filetypes)
   grep_by_filetype(fzf.grep_cword, nil, matching_filetypes)
 end
 
 ---@class DirectoriesInput
----@field cwd string|nil
+---@field cwd? string
 
----@param directories_input DirectoriesInput|nil
+---@param directories_input? DirectoriesInput
 ---@return nil
 function M.directories(directories_input)
   directories_input = directories_input or {}
@@ -160,7 +160,7 @@ function M.directories(directories_input)
   }
 end
 
----@param directories_input DirectoriesInput|nil
+---@param directories_input? DirectoriesInput
 ---@return nil
 function M.directories_cwd(directories_input)
   directories_input = directories_input or {}
@@ -189,7 +189,7 @@ local function strip_entry(e)
   return stripped:match(".*" .. utils.nbsp .. "(.*)") or stripped
 end
 
----@param selected table<integer, string>
+---@param selected string[]
 ---@return nil
 function M.yank(selected)
   register.put([["]], vim.tbl_map(strip_entry, selected))
@@ -201,7 +201,7 @@ local function absolute_path_from_entry(e)
   return path.entry_to_file(e:match "[^\t]+$" or e, { cwd = utils.cwd() }).path
 end
 
----@param selected table<integer, string>
+---@param selected string[]
 ---@return nil
 function M.yank_paths(selected)
   register.put([["]], vim.tbl_map(absolute_path_from_entry, selected))
@@ -219,7 +219,7 @@ local function dirname_from_entry(entry, opts)
   end
 end
 
----@param selected table<integer, string>
+---@param selected string[]
 ---@param opts table<string, any>
 ---@return string[]
 local function unique_entry_dirnames(selected, opts)
@@ -228,7 +228,7 @@ local function unique_entry_dirnames(selected, opts)
   end, selected))
 end
 
----@param selected table<integer, string>
+---@param selected string[]
 ---@param opts table<string, any>
 ---@return nil
 function M.tmux_new_window(selected, opts)
@@ -237,7 +237,7 @@ function M.tmux_new_window(selected, opts)
   end
 end
 
----@param selected table<integer, string>
+---@param selected string[]
 ---@param opts table<string, any>
 ---@return nil
 function M.tmux_split_window_horizontally(selected, opts)
@@ -246,7 +246,7 @@ function M.tmux_split_window_horizontally(selected, opts)
   end
 end
 
----@param selected table<integer, string>
+---@param selected string[]
 ---@param opts table<string, any>
 ---@return nil
 function M.tmux_split_window_vertically(selected, opts)
