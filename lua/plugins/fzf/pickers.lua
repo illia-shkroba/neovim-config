@@ -206,6 +206,47 @@ function M.yank_paths(selected)
   register.put([["]], vim.tbl_map(absolute_path_from_entry, selected))
 end
 
+---@param selected table<integer, string>
+---@param opts table<string, any>
+---@return nil
+function M.tmux_new_window(selected, opts)
+  for _, e in ipairs(selected) do
+    tmux.run {
+      "new-window",
+      "-c",
+      vim.fn.fnamemodify(path.entry_to_file(e, opts).path, ":p:h"),
+    }
+  end
+end
+
+---@param selected table<integer, string>
+---@param opts table<string, any>
+---@return nil
+function M.tmux_split_window_horizontally(selected, opts)
+  for _, e in ipairs(selected) do
+    tmux.run {
+      "split-window",
+      "-h",
+      "-c",
+      vim.fn.fnamemodify(path.entry_to_file(e, opts).path, ":p:h"),
+    }
+  end
+end
+
+---@param selected table<integer, string>
+---@param opts table<string, any>
+---@return nil
+function M.tmux_split_window_vertically(selected, opts)
+  for _, e in ipairs(selected) do
+    tmux.run {
+      "split-window",
+      "-v",
+      "-c",
+      vim.fn.fnamemodify(path.entry_to_file(e, opts).path, ":p:h"),
+    }
+  end
+end
+
 M.directories_actions = {
   ["enter"] = function(selected, opts)
     if #selected == 0 then

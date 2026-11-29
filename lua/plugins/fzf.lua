@@ -130,6 +130,9 @@ return {
         files = {
           true,
           ["alt-f"] = false,
+          ["ctrl-alt-t"] = pickers.tmux_new_window,
+          ["ctrl-alt-v"] = pickers.tmux_split_window_horizontally,
+          ["ctrl-alt-x"] = pickers.tmux_split_window_vertically,
           ["ctrl-x"] = fzf.actions.file_split,
         },
       },
