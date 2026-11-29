@@ -5,6 +5,7 @@ local fzf = require "fzf-lua"
 local path = require "fzf-lua.path"
 local register = require "text.register"
 local scratch = require "scratch"
+local tmux = require "tmux"
 local utils = require "fzf-lua.utils"
 
 -- "escaped": search is regex-escaped, so it matches as is within one line.
@@ -227,6 +228,21 @@ M.directories_actions = {
       return
     end
     fzf.files { cwd = absolute_path_from_entry(selected[1]) }
+  end,
+  ["ctrl-alt-t"] = function(selected)
+    for _, e in ipairs(selected) do
+      tmux.run { "new-window", "-c", absolute_path_from_entry(e) }
+    end
+  end,
+  ["ctrl-alt-v"] = function(selected)
+    for _, e in ipairs(selected) do
+      tmux.run { "split-window", "-h", "-c", absolute_path_from_entry(e) }
+    end
+  end,
+  ["ctrl-alt-x"] = function(selected)
+    for _, e in ipairs(selected) do
+      tmux.run { "split-window", "-v", "-c", absolute_path_from_entry(e) }
+    end
   end,
   ["ctrl-l"] = function(selected, opts)
     if #selected == 0 then
