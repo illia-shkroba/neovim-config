@@ -354,6 +354,9 @@ local function set_bindings()
   vim.keymap.set("n", [[<leader>mh]], function()
     vim.cmd.History()
   end, { desc = "Paste shell history in a scratch window" })
+  vim.keymap.set("n", [[<leader>mH]], function()
+    vim.cmd.History { bang = true }
+  end, { desc = "Paste shell history of cwd in a scratch window" })
   vim.keymap.set("n", [[<leader>mP]], function()
     local path_ = buffer.name(vim.api.nvim_get_current_buf())
 
@@ -1834,18 +1837,48 @@ local function set_commands()
     return dest
   end
 
-  vim.api.nvim_create_user_command(
-    "History",
-    function()
-      scratch.open()
-      vim.opt_local.filetype = "sh"
-      vim.opt_local.statusline = "history " .. status.statusline
+  vim.api.nvim_create_user_command("History", function(opts)
+    local command = { "atuin", "search", "--reverse", "--format", "{command}" }
+    if opts.bang then
+      vim.list_extend(command, { "--cwd", vim.fn.getcwd() })
+    end
 
-      vim.cmd [[0r !atuin search --reverse --format "{command}"]]
-      vim.cmd.normal [[gg]]
-    end,
-    { desc = "Open a scratch window with a Shell history fetched from atuin" }
-  )
+    local result = vim.system(command, { text = true }):wait()
+    if result.code ~= 0 and result.stderr == "" then
+      vim.notify(
+        "No shell history" .. (opts.bang and " for cwd." or "."),
+        vim.log.levels.WARN
+      )
+      return
+    elseif result.code ~= 0 then
+      vim.notify(
+        "Command `"
+          .. table.concat(command, " ")
+          .. "` has failed with code "
+          .. result.code
+          .. " and stderr:\n"
+          .. result.stderr,
+        vim.log.levels.ERROR
+      )
+      return
+    end
+
+    local buffer_ = scratch.open()
+    vim.opt_local.filetype = "sh"
+    vim.opt_local.statusline = (opts.bang and "cwd-history " or "history ")
+      .. status.statusline
+
+    vim.api.nvim_buf_set_lines(
+      buffer_,
+      0,
+      1,
+      false,
+      vim.split(result.stdout, "\n", { trimempty = true })
+    )
+  end, {
+    bang = true,
+    desc = "Open a scratch window with a Shell history fetched from atuin (! for cwd only)",
+  })
   vim.api.nvim_create_user_command("Cp", function(opts)
     local buffer_ = vim.api.nvim_get_current_buf()
     local dest = move_target(buffer_, opts.fargs[1])
