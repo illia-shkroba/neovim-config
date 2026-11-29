@@ -1,5 +1,6 @@
 local M = {}
 
+local buffer = require "buffer"
 local filetypes = require "filetypes"
 local fzf = require "fzf-lua"
 local path = require "fzf-lua.path"
@@ -206,6 +207,18 @@ function M.yank_paths(selected)
   register.put([["]], vim.tbl_map(absolute_path_from_entry, selected))
 end
 
+---@param entry string
+---@param opts table<string, any>
+---@return string
+local function dirname_from_entry(entry, opts)
+  local file = path.entry_to_file(entry, opts)
+  if file.bufnr and vim.api.nvim_buf_is_valid(file.bufnr) then
+    return buffer.dirname(file.bufnr)
+  else
+    return vim.fn.fnamemodify(file.path, ":p:h")
+  end
+end
+
 ---@param selected table<integer, string>
 ---@param opts table<string, any>
 ---@return nil
@@ -214,7 +227,7 @@ function M.tmux_new_window(selected, opts)
     tmux.run {
       "new-window",
       "-c",
-      vim.fn.fnamemodify(path.entry_to_file(e, opts).path, ":p:h"),
+      dirname_from_entry(e, opts),
     }
   end
 end
@@ -228,7 +241,7 @@ function M.tmux_split_window_horizontally(selected, opts)
       "split-window",
       "-h",
       "-c",
-      vim.fn.fnamemodify(path.entry_to_file(e, opts).path, ":p:h"),
+      dirname_from_entry(e, opts),
     }
   end
 end
@@ -242,7 +255,7 @@ function M.tmux_split_window_vertically(selected, opts)
       "split-window",
       "-v",
       "-c",
-      vim.fn.fnamemodify(path.entry_to_file(e, opts).path, ":p:h"),
+      dirname_from_entry(e, opts),
     }
   end
 end
