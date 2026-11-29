@@ -1761,17 +1761,11 @@ local function set_bindings()
 
   -- tmux
   vim.keymap.set("n", [[<leader>"]], function()
-    tmux.run { "split-window", "-v", "-c", vim.fn.getcwd() }
-  end, { desc = "Spawn new tmux pane vertically" })
-  vim.keymap.set("n", [[<leader>%]], function()
-    tmux.run { "split-window", "-h", "-c", vim.fn.getcwd() }
-  end, { desc = "Spawn new tmux pane horizontally" })
-  vim.keymap.set("n", [[<leader>c"]], function()
     tmux.run { "split-window", "-v", "-c", buffer.dirname(0) }
   end, {
     desc = "Spawn new tmux pane vertically with buffer's parent directory as CWD",
   })
-  vim.keymap.set("n", [[<leader>c%]], function()
+  vim.keymap.set("n", [[<leader>%]], function()
     tmux.run { "split-window", "-h", "-c", buffer.dirname(0) }
   end, {
     desc = "Spawn new tmux pane horizontally with buffer's parent directory as CWD",
