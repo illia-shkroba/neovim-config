@@ -221,14 +221,19 @@ end
 
 ---@param selected table<integer, string>
 ---@param opts table<string, any>
+---@return string[]
+local function unique_entry_dirnames(selected, opts)
+  return vim.list.unique(vim.tbl_map(function(entry)
+    return dirname_from_entry(entry, opts)
+  end, selected))
+end
+
+---@param selected table<integer, string>
+---@param opts table<string, any>
 ---@return nil
 function M.tmux_new_window(selected, opts)
-  for _, e in ipairs(selected) do
-    tmux.run {
-      "new-window",
-      "-c",
-      dirname_from_entry(e, opts),
-    }
+  for _, dir in ipairs(unique_entry_dirnames(selected, opts)) do
+    tmux.run { "new-window", "-c", dir }
   end
 end
 
@@ -236,13 +241,8 @@ end
 ---@param opts table<string, any>
 ---@return nil
 function M.tmux_split_window_horizontally(selected, opts)
-  for _, e in ipairs(selected) do
-    tmux.run {
-      "split-window",
-      "-h",
-      "-c",
-      dirname_from_entry(e, opts),
-    }
+  for _, dir in ipairs(unique_entry_dirnames(selected, opts)) do
+    tmux.run { "split-window", "-h", "-c", dir }
   end
 end
 
@@ -250,13 +250,8 @@ end
 ---@param opts table<string, any>
 ---@return nil
 function M.tmux_split_window_vertically(selected, opts)
-  for _, e in ipairs(selected) do
-    tmux.run {
-      "split-window",
-      "-v",
-      "-c",
-      dirname_from_entry(e, opts),
-    }
+  for _, dir in ipairs(unique_entry_dirnames(selected, opts)) do
+    tmux.run { "split-window", "-v", "-c", dir }
   end
 end
 
