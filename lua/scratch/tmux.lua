@@ -29,11 +29,16 @@ end
 ---@param pane string
 ---@return integer?
 function M.capture(pane)
-  -- Resolve targets like "{last}" to an ID for the 'statusline'.
-  local pane_id = vim.trim(
-    tmux.run { "display-message", "-p", "-t", pane, "#{pane_id}" } or ""
-  )
-  if pane_id == "" then
+  local pane_id, pane_path = vim
+    .trim(tmux.run {
+      "display-message",
+      "-p",
+      "-t",
+      pane,
+      "#{pane_id}\t#{pane_current_path}",
+    } or "")
+    :match "^(%S+)\t(.*)$"
+  if not pane_id then
     return nil
   end
 
@@ -48,6 +53,7 @@ function M.capture(pane)
     .. pane_id:gsub("%%", "%%%%")
     .. " "
     .. status.statusline
+  vim.cmd.lcd(vim.fn.fnameescape(pane_path))
 
   vim.api.nvim_buf_set_lines(buffer_, 0, 1, false, lines)
   vim.cmd.normal { [[G]], bang = true }
