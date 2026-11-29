@@ -126,6 +126,13 @@ return {
     end
 
     fzf.setup {
+      actions = {
+        files = {
+          true,
+          ["alt-f"] = false,
+          ["ctrl-x"] = fzf.actions.file_split,
+        },
+      },
       defaults = {
         actions = {
           ["alt-n"] = pickers.yank,
@@ -196,20 +203,18 @@ return {
               fzf.actions.file_edit(selected, opts)
             end
           end,
-          ["alt-f"] = false,
           ["ctrl-x"] = fzf.actions.file_split,
           ["ctrl-z"] = { fn = fzf.actions.arg_del, reload = true },
         },
       },
-      blines = {
+      awesome_colorschemes = {
         actions = {
-          ["alt-f"] = false,
-          ["ctrl-x"] = fzf.actions.file_split,
+          ["ctrl-x"] = false,
+          ["ctrl-z"] = { fn = fzf.actions.cs_delete, reload = true },
         },
       },
       buffers = {
         actions = {
-          ["alt-f"] = false,
           ["alt-t"] = to_files,
           ["alt-z"] = { fn = wipeout_buffers, reload = true },
           ["ctrl-x"] = fzf.actions.file_split,
@@ -246,10 +251,12 @@ return {
           },
         },
       },
-      diagnostics = {
-        actions = {
-          ["alt-f"] = false,
-          ["ctrl-x"] = fzf.actions.file_split,
+      dap = {
+        breakpoints = {
+          actions = {
+            ["ctrl-x"] = fzf.actions.file_split,
+            ["ctrl-z"] = { fn = fzf.actions.dap_bp_del, reload = true },
+          },
         },
       },
       files = {
@@ -269,8 +276,6 @@ return {
                 .. fzf_defaults.files.fd_opts,
             }, opts.__call_opts or {}))
           end,
-          ["alt-f"] = false,
-          ["ctrl-x"] = fzf.actions.file_split,
           ["ctrl-y"] = args,
           ["ctrl-z"] = {
             fn = remove_file,
@@ -285,10 +290,38 @@ return {
             ["ctrl-x"] = fzf.actions.git_buf_split,
           },
         },
+        blame = {
+          actions = {
+            ["ctrl-x"] = fzf.actions.git_buf_split,
+          },
+        },
+        branches = {
+          actions = {
+            ["ctrl-x"] = false,
+            ["ctrl-z"] = { fn = fzf.actions.git_branch_del, reload = true },
+          },
+        },
+        stash = {
+          actions = {
+            ["ctrl-x"] = false,
+            ["ctrl-z"] = { fn = fzf.actions.git_stash_drop, reload = true },
+          },
+        },
+        status = {
+          actions = {
+            ["ctrl-x"] = fzf.actions.file_split,
+            ["ctrl-z"] = { fn = fzf.actions.git_reset, reload = true },
+          },
+        },
+        worktrees = {
+          actions = {
+            ["ctrl-x"] = false,
+            ["ctrl-z"] = { fn = fzf.actions.git_worktree_del, reload = true },
+          },
+        },
       },
       grep = {
         actions = {
-          ["alt-f"] = false,
           ["alt-space"] = function(_, opts)
             local args_only = not opts.__args_only
 
@@ -303,9 +336,13 @@ return {
               resume = true, -- keeps current query
             }, opts.__call_opts or {}))
           end,
-          ["ctrl-x"] = fzf.actions.file_split,
           ["ctrl-y"] = args,
           ["alt-y"] = fzf.actions.arg_add,
+        },
+      },
+      helptags = {
+        actions = {
+          ["ctrl-x"] = fzf.actions.help,
         },
       },
       jumps = {
@@ -324,39 +361,15 @@ return {
           end,
         },
       },
-      lines = {
+      keymaps = {
         actions = {
-          ["alt-f"] = false,
-          ["ctrl-x"] = fzf.actions.file_split,
+          ["ctrl-x"] = fzf.actions.keymap_split,
         },
       },
       loclist = {
         actions = {
           ["ctrl-x"] = fzf.actions.file_split,
           ["ctrl-z"] = { fn = fzf.actions.list_del, reload = true },
-        },
-      },
-      loclist_stack = {
-        actions = {
-          ["ctrl-x"] = fzf.actions.file_split,
-        },
-      },
-      lsp = {
-        actions = {
-          ["alt-f"] = false,
-          ["ctrl-x"] = fzf.actions.file_split,
-        },
-        workspace_symbols = {
-          actions = {
-            ["alt-f"] = false,
-            ["ctrl-x"] = fzf.actions.file_split,
-          },
-        },
-        finder = {
-          actions = {
-            ["alt-f"] = false,
-            ["ctrl-x"] = fzf.actions.file_split,
-          },
         },
       },
       manpages = {
@@ -372,9 +385,7 @@ return {
       },
       oldfiles = {
         actions = {
-          ["alt-f"] = false,
           ["alt-t"] = to_files,
-          ["ctrl-x"] = fzf.actions.file_split,
           ["ctrl-y"] = args,
           ["ctrl-z"] = {
             fn = remove_file,
@@ -389,11 +400,6 @@ return {
           ["ctrl-z"] = { fn = fzf.actions.list_del, reload = true },
         },
       },
-      quickfix_stack = {
-        actions = {
-          ["ctrl-x"] = fzf.actions.file_split,
-        },
-      },
       registers = {
         actions = {
           ["enter"] = edit_register,
@@ -406,6 +412,12 @@ return {
             window.to_vertical(vim.api.nvim_get_current_win())
           end,
           ["ctrl-x"] = edit_register,
+          ["ctrl-z"] = { fn = fzf.actions.reg_clear, reload = true },
+        },
+      },
+      spellcheck = {
+        actions = {
+          ["alt-s"] = fzf.actions.spell_suggest,
         },
       },
       search_history = {
@@ -423,6 +435,16 @@ return {
             fn = fzf.actions.search_del,
             field_index = "{+n}",
             reload = true,
+          },
+        },
+      },
+      serverlist = {
+        actions = {
+          ["ctrl-x"] = false,
+          ["ctrl-z"] = {
+            fn = fzf.actions.serverlist_kill,
+            reload = true,
+            header = "kill",
           },
         },
       },
@@ -446,28 +468,9 @@ return {
       tabs = {
         show_unlisted = true,
         actions = {
-          ["alt-f"] = false,
           ["alt-z"] = { fn = close_tabs, reload = true },
           ["ctrl-x"] = fzf.actions.file_split,
           ["ctrl-z"] = { fn = fzf.actions.buf_del, reload = true },
-        },
-      },
-      tags = {
-        actions = {
-          ["alt-f"] = false,
-          ["ctrl-x"] = fzf.actions.file_split,
-        },
-      },
-      tagstack = {
-        actions = {
-          ["alt-f"] = false,
-          ["ctrl-x"] = fzf.actions.file_split,
-        },
-      },
-      treesitter = {
-        actions = {
-          ["alt-f"] = false,
-          ["ctrl-x"] = fzf.actions.file_split,
         },
       },
       zoxide = {
