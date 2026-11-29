@@ -22,6 +22,7 @@ local scratch = require "scratch"
 local scratch_register = require "scratch.register"
 local scratch_tmux = require "scratch.tmux"
 local status = require "status"
+local tmux = require "tmux"
 local utils = require "utils"
 local window = require "window"
 local window_picker = require "window-picker"
@@ -1756,34 +1757,22 @@ local function set_bindings()
   )
 
   -- tmux
-  vim.keymap.set(
-    "n",
-    [[<leader>"]],
-    [[<Cmd>execute "silent !tmux split-window -v -c " .. shellescape(getcwd(), v:true)<CR>]],
-    { desc = "Spawn new tmux pane vertically" }
-  )
-  vim.keymap.set(
-    "n",
-    [[<leader>%]],
-    [[<Cmd>execute "silent !tmux split-window -h -c " .. shellescape(getcwd(), v:true)<CR>]],
-    { desc = "Spawn new tmux pane horizontally" }
-  )
-  vim.keymap.set(
-    "n",
-    [[<leader>c"]],
-    [[<Cmd>execute "silent !tmux split-window -v -c " .. shellescape(expand('%:p:h'), v:true)<CR>]],
-    {
-      desc = "Spawn new tmux pane vertically with buffer's parent directory as CWD",
-    }
-  )
-  vim.keymap.set(
-    "n",
-    [[<leader>c%]],
-    [[<Cmd>execute "silent !tmux split-window -h -c " .. shellescape(expand('%:p:h'), v:true)<CR>]],
-    {
-      desc = "Spawn new tmux pane horizontally with buffer's parent directory as CWD",
-    }
-  )
+  vim.keymap.set("n", [[<leader>"]], function()
+    tmux.run { "split-window", "-v", "-c", vim.fn.getcwd() }
+  end, { desc = "Spawn new tmux pane vertically" })
+  vim.keymap.set("n", [[<leader>%]], function()
+    tmux.run { "split-window", "-h", "-c", vim.fn.getcwd() }
+  end, { desc = "Spawn new tmux pane horizontally" })
+  vim.keymap.set("n", [[<leader>c"]], function()
+    tmux.run { "split-window", "-v", "-c", vim.fn.expand "%:p:h" }
+  end, {
+    desc = "Spawn new tmux pane vertically with buffer's parent directory as CWD",
+  })
+  vim.keymap.set("n", [[<leader>c%]], function()
+    tmux.run { "split-window", "-h", "-c", vim.fn.expand "%:p:h" }
+  end, {
+    desc = "Spawn new tmux pane horizontally with buffer's parent directory as CWD",
+  })
 
   -- undo
   vim.keymap.set(
