@@ -279,11 +279,6 @@ return {
           ["alt-y"] = fzf.actions.arg_add,
         },
       },
-      filetypes = {
-        actions = {
-          ["ctrl-x"] = fzf.actions.file_split,
-        },
-      },
       git = {
         bcommits = {
           actions = {
