@@ -70,6 +70,8 @@ return {
       return position
     end
 
+    ---@param selected string[]
+    ---@return boolean?
     local function edit_register(selected)
       if #selected == 0 then
         return
@@ -79,6 +81,7 @@ return {
       local register_ = selected[1]:match "%[(.-)%]"
       if register_ then
         scratch_register.edit(register_)
+        return true
       end
     end
 
@@ -407,12 +410,14 @@ return {
         actions = {
           ["enter"] = edit_register,
           ["ctrl-t"] = function(selected)
-            edit_register(selected)
-            vim.cmd.wincmd "T"
+            if edit_register(selected) then
+              vim.cmd.wincmd "T"
+            end
           end,
           ["ctrl-v"] = function(selected)
-            edit_register(selected)
-            window.to_vertical(vim.api.nvim_get_current_win())
+            if edit_register(selected) then
+              window.to_vertical(vim.api.nvim_get_current_win())
+            end
           end,
           ["ctrl-x"] = edit_register,
           ["ctrl-z"] = { fn = fzf.actions.reg_clear, reload = true },
