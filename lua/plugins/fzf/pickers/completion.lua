@@ -59,6 +59,10 @@ function M.completion(cursor_begin, prioritize_init)
   end
 
   local function paste_completion(selected)
+    if #selected == 0 then
+      return
+    end
+
     paste(selected[1])
   end
 
