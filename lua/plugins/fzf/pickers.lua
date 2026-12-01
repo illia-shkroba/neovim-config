@@ -357,6 +357,10 @@ function M.flows(flows_input)
     },
     actions = {
       ["enter"] = function(selected)
+        if #selected == 0 then
+          return
+        end
+
         local name = selected[1]
         local flow = name_to_flow[name]
 
@@ -415,9 +419,15 @@ function M.git_recent_branches()
     },
     actions = {
       ["enter"] = function(selected)
+        if #selected == 0 then
+          return
+        end
         vim.cmd.Git("checkout " .. selected[1])
       end,
       ["ctrl-f"] = function(selected)
+        if #selected == 0 then
+          return
+        end
         local buffer_ = scratch.open()
         vim.api.nvim_buf_set_lines(buffer_, 0, 1, false, { selected[1] })
       end,
