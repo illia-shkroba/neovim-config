@@ -9,6 +9,179 @@ local scratch = require "scratch"
 local tmux = require "tmux"
 local utils = require "fzf-lua.utils"
 
+---@param entry string
+---@param opts table<string, any>
+---@return string
+local function dirname_from_entry(entry, opts)
+  local file = path.entry_to_file(entry, opts)
+  if file.bufnr and vim.api.nvim_buf_is_valid(file.bufnr) then
+    return buffer.dirname(file.bufnr)
+  else
+    return vim.fn.fnamemodify(file.path, ":p:h")
+  end
+end
+
+---@param selected string[]
+---@param opts table<string, any>
+---@return string[]
+local function unique_entry_dirnames(selected, opts)
+  return vim.list.unique(vim.tbl_map(function(entry)
+    return dirname_from_entry(entry, opts)
+  end, selected))
+end
+
+---@param selected string[]
+---@param opts table<string, any>
+---@return nil
+function M.tmux_new_window(selected, opts)
+  for _, dir in ipairs(unique_entry_dirnames(selected, opts)) do
+    tmux.run { "new-window", "-c", dir }
+  end
+end
+
+---@param selected string[]
+---@param opts table<string, any>
+---@return nil
+function M.tmux_split_window_horizontally(selected, opts)
+  for _, dir in ipairs(unique_entry_dirnames(selected, opts)) do
+    tmux.run { "split-window", "-h", "-c", dir }
+  end
+end
+
+---@param selected string[]
+---@param opts table<string, any>
+---@return nil
+function M.tmux_split_window_vertically(selected, opts)
+  for _, dir in ipairs(unique_entry_dirnames(selected, opts)) do
+    tmux.run { "split-window", "-v", "-c", dir }
+  end
+end
+
+-- Entries are colored with ANSI codes and may be prefixed with git/file icons
+-- separated from the entry with `utils.nbsp`.
+---@param e string
+---@return string
+local function strip_entry(e)
+  local stripped = utils.strip_ansi_coloring(e)
+  return stripped:match(".*" .. utils.nbsp .. "(.*)") or stripped
+end
+
+---@param selected string[]
+---@return nil
+function M.yank(selected)
+  register.put([["]], vim.tbl_map(strip_entry, selected))
+end
+
+---@param e string
+---@param opts table<string, any>
+---@return string
+local function absolute_path_from_entry(e, opts)
+  return path.entry_to_file(
+    e:match "[^\t]+$" or e,
+    { cwd = opts.cwd or utils.cwd() }
+  ).path
+end
+
+---@param selected string[]
+---@param opts table<string, any>
+---@return string[]
+local function absolute_paths_from_entries(selected, opts)
+  return vim.tbl_map(function(e)
+    return absolute_path_from_entry(e, opts)
+  end, selected)
+end
+
+---@param selected string[]
+---@param opts table<string, any>
+---@return nil
+function M.yank_paths(selected, opts)
+  register.put([["]], absolute_paths_from_entries(selected, opts))
+end
+
+---@param selected string[]
+---@param opts table<string, any>
+---@param rm_opts? vim.fs.rm.Opts
+---@return nil
+function M.remove_file(selected, opts, rm_opts)
+  for _, sel in ipairs(selected) do
+    local entry = path.entry_to_file(sel, opts)
+    local entry_path = entry.bufname or entry.path
+    assert(entry_path, "entry doesn't contain filepath")
+    pcall(vim.fs.rm, entry_path, rm_opts)
+  end
+end
+
+M.directories_actions = {
+  ["enter"] = function(selected, opts)
+    if #selected == 0 then
+      return
+    end
+
+    if #selected > 1 then
+      return fzf.actions.file_sel_to_qf(
+        absolute_paths_from_entries(selected, opts),
+        opts
+      )
+    end
+
+    opts.scope = "tab"
+    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
+  end,
+  ["alt-n"] = M.yank_paths,
+  ["alt-t"] = function(selected, opts)
+    if #selected == 0 then
+      return
+    end
+    fzf.files { cwd = absolute_path_from_entry(selected[1], opts) }
+  end,
+  ["ctrl-alt-t"] = function(selected, opts)
+    for _, e in ipairs(selected) do
+      tmux.run { "new-window", "-c", absolute_path_from_entry(e, opts) }
+    end
+  end,
+  ["ctrl-alt-v"] = function(selected, opts)
+    for _, e in ipairs(selected) do
+      tmux.run { "split-window", "-h", "-c", absolute_path_from_entry(e, opts) }
+    end
+  end,
+  ["ctrl-alt-x"] = function(selected, opts)
+    for _, e in ipairs(selected) do
+      tmux.run { "split-window", "-v", "-c", absolute_path_from_entry(e, opts) }
+    end
+  end,
+  ["ctrl-l"] = function(selected, opts)
+    if #selected == 0 then
+      return
+    end
+    opts.scope = "local"
+    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
+  end,
+  ["ctrl-t"] = function(selected, opts)
+    if #selected == 0 then
+      return
+    end
+    vim.cmd.tabedit()
+    opts.scope = "tab"
+    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
+  end,
+  ["ctrl-v"] = function(selected, opts)
+    if #selected == 0 then
+      return
+    end
+    vim.cmd.vnew()
+    opts.scope = "local"
+    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
+  end,
+  ["ctrl-x"] = function(selected, opts)
+    if #selected == 0 then
+      return
+    end
+    vim.cmd.new()
+    opts.scope = "local"
+    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
+  end,
+}
+
 -- "escaped": search is regex-escaped, so it matches as is within one line.
 -- "regex": search is a regex.
 -- "literal": search matches as is across lines; it isn't split into globs on
@@ -200,179 +373,6 @@ function M.directories_cwd(directories_input)
     fd_opts = [[--max-depth 1 --color=never --type d --exclude .git]],
   }
 end
-
--- Entries are colored with ANSI codes and may be prefixed with git/file icons
--- separated from the entry with `utils.nbsp`.
----@param e string
----@return string
-local function strip_entry(e)
-  local stripped = utils.strip_ansi_coloring(e)
-  return stripped:match(".*" .. utils.nbsp .. "(.*)") or stripped
-end
-
----@param selected string[]
----@return nil
-function M.yank(selected)
-  register.put([["]], vim.tbl_map(strip_entry, selected))
-end
-
----@param e string
----@param opts table<string, any>
----@return string
-local function absolute_path_from_entry(e, opts)
-  return path.entry_to_file(
-    e:match "[^\t]+$" or e,
-    { cwd = opts.cwd or utils.cwd() }
-  ).path
-end
-
----@param selected string[]
----@param opts table<string, any>
----@return string[]
-local function absolute_paths_from_entries(selected, opts)
-  return vim.tbl_map(function(e)
-    return absolute_path_from_entry(e, opts)
-  end, selected)
-end
-
----@param selected string[]
----@param opts table<string, any>
----@return nil
-function M.yank_paths(selected, opts)
-  register.put([["]], absolute_paths_from_entries(selected, opts))
-end
-
----@param selected string[]
----@param opts table<string, any>
----@param rm_opts? vim.fs.rm.Opts
----@return nil
-function M.remove_file(selected, opts, rm_opts)
-  for _, sel in ipairs(selected) do
-    local entry = path.entry_to_file(sel, opts)
-    local entry_path = entry.bufname or entry.path
-    assert(entry_path, "entry doesn't contain filepath")
-    pcall(vim.fs.rm, entry_path, rm_opts)
-  end
-end
-
----@param entry string
----@param opts table<string, any>
----@return string
-local function dirname_from_entry(entry, opts)
-  local file = path.entry_to_file(entry, opts)
-  if file.bufnr and vim.api.nvim_buf_is_valid(file.bufnr) then
-    return buffer.dirname(file.bufnr)
-  else
-    return vim.fn.fnamemodify(file.path, ":p:h")
-  end
-end
-
----@param selected string[]
----@param opts table<string, any>
----@return string[]
-local function unique_entry_dirnames(selected, opts)
-  return vim.list.unique(vim.tbl_map(function(entry)
-    return dirname_from_entry(entry, opts)
-  end, selected))
-end
-
----@param selected string[]
----@param opts table<string, any>
----@return nil
-function M.tmux_new_window(selected, opts)
-  for _, dir in ipairs(unique_entry_dirnames(selected, opts)) do
-    tmux.run { "new-window", "-c", dir }
-  end
-end
-
----@param selected string[]
----@param opts table<string, any>
----@return nil
-function M.tmux_split_window_horizontally(selected, opts)
-  for _, dir in ipairs(unique_entry_dirnames(selected, opts)) do
-    tmux.run { "split-window", "-h", "-c", dir }
-  end
-end
-
----@param selected string[]
----@param opts table<string, any>
----@return nil
-function M.tmux_split_window_vertically(selected, opts)
-  for _, dir in ipairs(unique_entry_dirnames(selected, opts)) do
-    tmux.run { "split-window", "-v", "-c", dir }
-  end
-end
-
-M.directories_actions = {
-  ["enter"] = function(selected, opts)
-    if #selected == 0 then
-      return
-    end
-
-    if #selected > 1 then
-      return fzf.actions.file_sel_to_qf(
-        absolute_paths_from_entries(selected, opts),
-        opts
-      )
-    end
-
-    opts.scope = "tab"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
-  end,
-  ["alt-n"] = M.yank_paths,
-  ["alt-t"] = function(selected, opts)
-    if #selected == 0 then
-      return
-    end
-    fzf.files { cwd = absolute_path_from_entry(selected[1], opts) }
-  end,
-  ["ctrl-alt-t"] = function(selected, opts)
-    for _, e in ipairs(selected) do
-      tmux.run { "new-window", "-c", absolute_path_from_entry(e, opts) }
-    end
-  end,
-  ["ctrl-alt-v"] = function(selected, opts)
-    for _, e in ipairs(selected) do
-      tmux.run { "split-window", "-h", "-c", absolute_path_from_entry(e, opts) }
-    end
-  end,
-  ["ctrl-alt-x"] = function(selected, opts)
-    for _, e in ipairs(selected) do
-      tmux.run { "split-window", "-v", "-c", absolute_path_from_entry(e, opts) }
-    end
-  end,
-  ["ctrl-l"] = function(selected, opts)
-    if #selected == 0 then
-      return
-    end
-    opts.scope = "local"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
-  end,
-  ["ctrl-t"] = function(selected, opts)
-    if #selected == 0 then
-      return
-    end
-    vim.cmd.tabedit()
-    opts.scope = "tab"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
-  end,
-  ["ctrl-v"] = function(selected, opts)
-    if #selected == 0 then
-      return
-    end
-    vim.cmd.vnew()
-    opts.scope = "local"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
-  end,
-  ["ctrl-x"] = function(selected, opts)
-    if #selected == 0 then
-      return
-    end
-    vim.cmd.new()
-    opts.scope = "local"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
-  end,
-}
 
 ---@class Flow
 ---@field key string
