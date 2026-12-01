@@ -365,7 +365,9 @@ function M.flows(flows_input)
           vim.api.nvim_create_autocmd("ModeChanged", {
             pattern = "t:*",
             once = true,
-            callback = flow,
+            callback = function()
+              vim.schedule(flow)
+            end,
           })
         end
       end,
