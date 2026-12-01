@@ -139,6 +139,7 @@ end
 
 ---@class DirectoriesInput
 ---@field cwd? string
+---@field query? string
 
 ---@param directories_input? DirectoriesInput
 ---@return nil
@@ -147,12 +148,16 @@ function M.directories(directories_input)
 
   fzf.files {
     cwd = directories_input.cwd,
+    query = directories_input.query,
     winopts = {
       title = " Directories ",
     },
     actions = vim.tbl_deep_extend("keep", {
-      ["alt-space"] = function()
-        M.directories_cwd(directories_input)
+      ["alt-space"] = function(_, opts)
+        M.directories_cwd {
+          cwd = directories_input.cwd,
+          query = opts.last_query,
+        }
       end,
     }, M.directories_actions),
     find_opts = [[-type d \! -path '*/.git/*']],
@@ -167,12 +172,16 @@ function M.directories_cwd(directories_input)
 
   fzf.files {
     cwd = directories_input.cwd,
+    query = directories_input.query,
     winopts = {
       title = " Directories (cwd) ",
     },
     actions = vim.tbl_deep_extend("keep", {
-      ["alt-space"] = function()
-        M.directories(directories_input)
+      ["alt-space"] = function(_, opts)
+        M.directories {
+          cwd = directories_input.cwd,
+          query = opts.last_query,
+        }
       end,
     }, M.directories_actions),
     find_opts = [[-maxdepth 1 -type d \! -path '*/.git/*']],
