@@ -196,15 +196,29 @@ function M.yank(selected)
 end
 
 ---@param e string
+---@param opts table<string, any>
 ---@return string
-local function absolute_path_from_entry(e)
-  return path.entry_to_file(e:match "[^\t]+$" or e, { cwd = utils.cwd() }).path
+local function absolute_path_from_entry(e, opts)
+  return path.entry_to_file(
+    e:match "[^\t]+$" or e,
+    { cwd = opts.cwd or utils.cwd() }
+  ).path
 end
 
 ---@param selected string[]
+---@param opts table<string, any>
+---@return string[]
+local function absolute_paths_from_entries(selected, opts)
+  return vim.tbl_map(function(e)
+    return absolute_path_from_entry(e, opts)
+  end, selected)
+end
+
+---@param selected string[]
+---@param opts table<string, any>
 ---@return nil
-function M.yank_paths(selected)
-  register.put([["]], vim.tbl_map(absolute_path_from_entry, selected))
+function M.yank_paths(selected, opts)
+  register.put([["]], absolute_paths_from_entries(selected, opts))
 end
 
 ---@param entry string
@@ -263,34 +277,34 @@ M.directories_actions = {
 
     if #selected > 1 then
       return fzf.actions.file_sel_to_qf(
-        vim.tbl_map(absolute_path_from_entry, selected),
+        absolute_paths_from_entries(selected, opts),
         opts
       )
     end
 
     opts.scope = "tab"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1]) }, opts)
+    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
   end,
   ["alt-n"] = M.yank_paths,
-  ["alt-t"] = function(selected)
+  ["alt-t"] = function(selected, opts)
     if #selected == 0 then
       return
     end
-    fzf.files { cwd = absolute_path_from_entry(selected[1]) }
+    fzf.files { cwd = absolute_path_from_entry(selected[1], opts) }
   end,
-  ["ctrl-alt-t"] = function(selected)
+  ["ctrl-alt-t"] = function(selected, opts)
     for _, e in ipairs(selected) do
-      tmux.run { "new-window", "-c", absolute_path_from_entry(e) }
+      tmux.run { "new-window", "-c", absolute_path_from_entry(e, opts) }
     end
   end,
-  ["ctrl-alt-v"] = function(selected)
+  ["ctrl-alt-v"] = function(selected, opts)
     for _, e in ipairs(selected) do
-      tmux.run { "split-window", "-h", "-c", absolute_path_from_entry(e) }
+      tmux.run { "split-window", "-h", "-c", absolute_path_from_entry(e, opts) }
     end
   end,
-  ["ctrl-alt-x"] = function(selected)
+  ["ctrl-alt-x"] = function(selected, opts)
     for _, e in ipairs(selected) do
-      tmux.run { "split-window", "-v", "-c", absolute_path_from_entry(e) }
+      tmux.run { "split-window", "-v", "-c", absolute_path_from_entry(e, opts) }
     end
   end,
   ["ctrl-l"] = function(selected, opts)
@@ -298,7 +312,7 @@ M.directories_actions = {
       return
     end
     opts.scope = "local"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1]) }, opts)
+    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
   end,
   ["ctrl-t"] = function(selected, opts)
     if #selected == 0 then
@@ -306,7 +320,7 @@ M.directories_actions = {
     end
     vim.cmd.tabedit()
     opts.scope = "tab"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1]) }, opts)
+    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
   end,
   ["ctrl-v"] = function(selected, opts)
     if #selected == 0 then
@@ -314,7 +328,7 @@ M.directories_actions = {
     end
     vim.cmd.vnew()
     opts.scope = "local"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1]) }, opts)
+    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
   end,
   ["ctrl-x"] = function(selected, opts)
     if #selected == 0 then
@@ -322,7 +336,7 @@ M.directories_actions = {
     end
     vim.cmd.new()
     opts.scope = "local"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1]) }, opts)
+    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
   end,
 }
 
