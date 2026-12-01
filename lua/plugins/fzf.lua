@@ -504,5 +504,7 @@ return {
         }, pickers.directories_actions),
       },
     }
+
+    fzf.register_ui_select()
   end,
 }
