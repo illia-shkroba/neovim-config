@@ -51,21 +51,21 @@ local function grep_by_filetype(picker, search, matching_filetypes, query, mode)
         },
       }
     end,
-    ["alt-e"] = function()
+    ["alt-e"] = function(_, opts)
       grep_by_filetype(
         picker,
         search,
         matching_filetypes,
-        query,
+        opts.last_query,
         mode == "regex" and "escaped" or "regex"
       )
     end,
-    ["alt-l"] = function()
+    ["alt-l"] = function(_, opts)
       grep_by_filetype(
         picker,
         search,
         matching_filetypes,
-        query,
+        opts.last_query,
         mode == "literal" and "escaped" or "literal"
       )
     end,
