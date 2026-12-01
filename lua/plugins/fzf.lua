@@ -232,14 +232,23 @@ return {
       changes = {
         actions = {
           ["ctrl-t"] = function(selected, opts)
+            if #selected == 0 then
+              return
+            end
             vim.cmd "tab split"
             fzf.actions.goto_jump(selected, opts)
           end,
           ["ctrl-v"] = function(selected, opts)
+            if #selected == 0 then
+              return
+            end
             vim.cmd.vsplit()
             fzf.actions.goto_jump(selected, opts)
           end,
           ["ctrl-x"] = function(selected, opts)
+            if #selected == 0 then
+              return
+            end
             vim.cmd.split()
             fzf.actions.goto_jump(selected, opts)
           end,
@@ -354,14 +363,23 @@ return {
       jumps = {
         actions = {
           ["ctrl-t"] = function(selected, opts)
+            if #selected == 0 then
+              return
+            end
             vim.cmd "tab split"
             fzf.actions.goto_jump(selected, opts)
           end,
           ["ctrl-v"] = function(selected, opts)
+            if #selected == 0 then
+              return
+            end
             vim.cmd.vsplit()
             fzf.actions.goto_jump(selected, opts)
           end,
           ["ctrl-x"] = function(selected, opts)
+            if #selected == 0 then
+              return
+            end
             vim.cmd.split()
             fzf.actions.goto_jump(selected, opts)
           end,
@@ -484,6 +502,9 @@ return {
       zoxide = {
         actions = vim.tbl_deep_extend("keep", {
           ["ctrl-f"] = function(selected)
+            if #selected == 0 then
+              return
+            end
             local buffer_ = scratch.open()
             vim.api.nvim_buf_set_lines(buffer_, 0, 1, false, {
               selected[1]:match "[^\t]+$" or selected[1],
