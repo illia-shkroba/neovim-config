@@ -21,15 +21,6 @@ return {
       fzf.actions.arg_add(selected, opts)
     end
 
-    local function remove_file(selected, opts)
-      for _, sel in ipairs(selected) do
-        local entry = path.entry_to_file(sel, opts)
-        local entry_path = entry.bufname or entry.path
-        assert(entry_path, "entry doesn't contain filepath")
-        pcall(vim.fs.rm, entry_path)
-      end
-    end
-
     local function wipeout_buffers(selected, opts)
       for _, sel in ipairs(selected) do
         local entry = path.entry_to_file(sel, opts)
@@ -293,7 +284,7 @@ return {
           end,
           ["ctrl-y"] = args,
           ["ctrl-z"] = {
-            fn = remove_file,
+            fn = pickers.remove_file,
             reload = true,
           },
           ["alt-y"] = fzf.actions.arg_add,
@@ -412,7 +403,7 @@ return {
           ["alt-t"] = to_files,
           ["ctrl-y"] = args,
           ["ctrl-z"] = {
-            fn = remove_file,
+            fn = pickers.remove_file,
             reload = true,
           },
           ["alt-y"] = fzf.actions.arg_add,

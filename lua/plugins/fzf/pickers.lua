@@ -159,6 +159,12 @@ function M.directories(directories_input)
           query = opts.last_query,
         }
       end,
+      ["ctrl-z"] = {
+        fn = function(selected, opts)
+          M.remove_file(selected, opts, { recursive = true })
+        end,
+        reload = true,
+      },
     }, M.directories_actions),
     find_opts = [[-type d \! -path '*/.git/*']],
     fd_opts = [[--color=never --type d --exclude .git]],
@@ -183,6 +189,12 @@ function M.directories_cwd(directories_input)
           query = opts.last_query,
         }
       end,
+      ["ctrl-z"] = {
+        fn = function(selected, opts)
+          M.remove_file(selected, opts, { recursive = true })
+        end,
+        reload = true,
+      },
     }, M.directories_actions),
     find_opts = [[-maxdepth 1 -type d \! -path '*/.git/*']],
     fd_opts = [[--max-depth 1 --color=never --type d --exclude .git]],
@@ -228,6 +240,19 @@ end
 ---@return nil
 function M.yank_paths(selected, opts)
   register.put([["]], absolute_paths_from_entries(selected, opts))
+end
+
+---@param selected string[]
+---@param opts table<string, any>
+---@param rm_opts? vim.fs.rm.Opts
+---@return nil
+function M.remove_file(selected, opts, rm_opts)
+  for _, sel in ipairs(selected) do
+    local entry = path.entry_to_file(sel, opts)
+    local entry_path = entry.bufname or entry.path
+    assert(entry_path, "entry doesn't contain filepath")
+    pcall(vim.fs.rm, entry_path, rm_opts)
+  end
 end
 
 ---@param entry string
