@@ -1196,6 +1196,7 @@ local function set_bindings()
     { desc = "Resume most recent picker" }
   )
   vim.keymap.set("n", [[<leader>ft]], fzf.tags, { desc = "List tags" })
+  vim.keymap.set("n", [[<leader>fu]], fzf.undotree, { desc = "Undotree" })
   vim.keymap.set(
     "n",
     [[<leader>fx]],

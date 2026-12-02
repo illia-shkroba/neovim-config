@@ -9,11 +9,13 @@ return {
     local fzf_defaults = (require "fzf-lua.defaults").defaults
     local win = require "fzf-lua.win"
     local path = require "fzf-lua.path"
+    local fzf_utils = require "fzf-lua.utils"
     local pickers = require "plugins.fzf.pickers"
     local register = require "text.register"
     local scratch = require "scratch"
     local scratch_register = require "scratch.register"
     local scratch_tmux = require "scratch.tmux"
+    local status = require "status"
     local window = require "window"
 
     local function args(selected, opts)
@@ -86,6 +88,59 @@ return {
       if buffer_name then
         return scratch_tmux.edit(buffer_name)
       end
+    end
+
+    ---@param selected string[]
+    ---@return boolean?
+    local function scratch_undo_state(selected)
+      if #selected == 0 then
+        return
+      end
+
+      -- `undotree` entries are prefixed with a graph and "<seq>", as parsed by
+      -- `fzf.actions.undo`.
+      local state = fzf_utils.strip_ansi_coloring(selected[1]):match "%d+"
+      if not state then
+        return
+      end
+
+      local origin_buffer = vim.api.nvim_get_current_buf()
+
+      local undofile = vim.fn.tempname()
+      vim.api.nvim_buf_call(origin_buffer, function()
+        vim.cmd.wundo { undofile, bang = true, mods = { silent = true } }
+      end)
+
+      local copy_buffer = vim.api.nvim_create_buf(false, true)
+      local lines = vim.api.nvim_buf_get_lines(origin_buffer, 0, -1, true)
+      vim.api.nvim_buf_set_lines(copy_buffer, 0, -1, true, lines)
+
+      local ok, result = pcall(vim.api.nvim_buf_call, copy_buffer, function()
+        local mods = { silent = true, noautocmd = true }
+        if pcall(vim.cmd.rundo, { undofile, mods = mods }) then
+          vim.cmd.undo { state, mods = mods }
+        end
+        return vim.api.nvim_buf_get_lines(copy_buffer, 0, -1, true)
+      end)
+
+      vim.api.nvim_buf_delete(copy_buffer, { force = true })
+      vim.fs.rm(undofile, { force = true })
+
+      if not ok then
+        vim.notify(result, vim.log.levels.ERROR)
+        return
+      end
+
+      local buffer_ = scratch.open()
+      vim.bo[buffer_].filetype = vim.bo[origin_buffer].filetype
+      vim.opt_local.statusline = "undo-"
+        .. state
+        .. " "
+        .. status.buffer_statusline(origin_buffer)
+
+      vim.api.nvim_buf_set_lines(buffer_, 0, -1, true, result)
+
+      return true
     end
 
     local function close_tabs(selected, opts)
@@ -485,6 +540,21 @@ return {
           ["alt-z"] = { fn = close_tabs, reload = true },
           ["ctrl-x"] = fzf.actions.file_split,
           ["ctrl-z"] = { fn = fzf.actions.buf_del, reload = true },
+        },
+      },
+      undotree = {
+        actions = {
+          ["ctrl-t"] = function(selected)
+            if scratch_undo_state(selected) then
+              vim.cmd.wincmd "T"
+            end
+          end,
+          ["ctrl-v"] = function(selected)
+            if scratch_undo_state(selected) then
+              window.to_vertical(vim.api.nvim_get_current_win())
+            end
+          end,
+          ["ctrl-x"] = scratch_undo_state,
         },
       },
       zoxide = {
