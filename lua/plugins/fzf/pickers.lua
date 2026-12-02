@@ -157,28 +157,25 @@ M.directories_actions = {
     fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
   end,
   ["ctrl-t"] = function(selected, opts)
-    if #selected == 0 then
-      return
-    end
-    vim.cmd.tabedit()
     opts.scope = "tab"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
+    for _, e in ipairs(selected) do
+      vim.cmd.tabedit()
+      fzf.actions.zoxide_cd({ absolute_path_from_entry(e, opts) }, opts)
+    end
   end,
   ["ctrl-v"] = function(selected, opts)
-    if #selected == 0 then
-      return
-    end
-    vim.cmd.vnew()
     opts.scope = "local"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
+    for _, e in ipairs(selected) do
+      vim.cmd.vnew()
+      fzf.actions.zoxide_cd({ absolute_path_from_entry(e, opts) }, opts)
+    end
   end,
   ["ctrl-x"] = function(selected, opts)
-    if #selected == 0 then
-      return
-    end
-    vim.cmd.new()
     opts.scope = "local"
-    fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
+    for _, e in ipairs(selected) do
+      vim.cmd.new()
+      fzf.actions.zoxide_cd({ absolute_path_from_entry(e, opts) }, opts)
+    end
   end,
 }
 
