@@ -587,15 +587,25 @@ return {
         },
       },
       zoxide = {
+        fzf_opts = {
+          ["--multi"] = true,
+          ["--no-multi"] = false,
+        },
         actions = vim.tbl_deep_extend("keep", {
           ["ctrl-f"] = function(selected)
             if #selected == 0 then
               return
             end
             local buffer_ = scratch.open()
-            vim.api.nvim_buf_set_lines(buffer_, 0, 1, false, {
-              selected[1]:match "[^\t]+$" or selected[1],
-            })
+            vim.api.nvim_buf_set_lines(
+              buffer_,
+              0,
+              1,
+              false,
+              vim.tbl_map(function(e)
+                return e:match "[^\t]+$" or e
+              end, selected)
+            )
           end,
         }, pickers.directories_actions),
       },
