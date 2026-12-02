@@ -191,10 +191,18 @@ M.directories_actions = {
 ---@param picker any
 ---@param search? string
 ---@param matching_filetypes? string[]
+---@param search_paths? string[]|false
 ---@param query? string
 ---@param mode? GrepMode
 ---@return nil
-local function grep_by_filetype(picker, search, matching_filetypes, query, mode)
+local function grep_by_filetype(
+  picker,
+  search,
+  matching_filetypes,
+  search_paths,
+  query,
+  mode
+)
   if matching_filetypes == nil then
     local filetype = vim.bo.filetype
     local filename = vim.fs.basename(vim.api.nvim_buf_get_name(0))
@@ -205,7 +213,7 @@ local function grep_by_filetype(picker, search, matching_filetypes, query, mode)
   mode = mode or "escaped"
 
   local actions = {
-    ["alt-p"] = function()
+    ["alt-p"] = function(_, grep_opts)
       M.rg_filetypes {
         winopts = {
           title = search and " Filetypes Grep (" .. search .. ") "
@@ -217,6 +225,7 @@ local function grep_by_filetype(picker, search, matching_filetypes, query, mode)
               picker,
               search,
               selected,
+              grep_opts.search_paths,
               opts.__INFO.last_query,
               mode
             )
@@ -229,6 +238,7 @@ local function grep_by_filetype(picker, search, matching_filetypes, query, mode)
         picker,
         search,
         matching_filetypes,
+        opts.search_paths,
         opts.last_query,
         mode == "regex" and "escaped" or "regex"
       )
@@ -238,6 +248,7 @@ local function grep_by_filetype(picker, search, matching_filetypes, query, mode)
         picker,
         search,
         matching_filetypes,
+        opts.search_paths,
         opts.last_query,
         mode == "literal" and "escaped" or "literal"
       )
@@ -267,6 +278,7 @@ local function grep_by_filetype(picker, search, matching_filetypes, query, mode)
     actions = actions,
     silent = true,
     search = search,
+    search_paths = search_paths,
     no_esc = mode ~= "escaped",
     rg_glob = mode ~= "literal",
     query = query,

@@ -329,11 +329,8 @@ return {
       grep = {
         actions = {
           ["alt-space"] = function(_, opts)
-            local args_only = not opts.__args_only
-
             opts.__call_fn(vim.tbl_extend("keep", {
-              __args_only = args_only,
-              search_paths = args_only and vim
+              search_paths = not opts.search_paths and vim
                 .iter(vim.fn.argv())
                 :map(function(arg)
                   return vim.fs.abspath(vim.fs.normalize(arg))
