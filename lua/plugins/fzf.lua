@@ -193,6 +193,7 @@ return {
       keymap = {
         fzf = {
           ["alt-a"] = win.toggle_fullscreen,
+          ["alt-e"] = "ignore",
         },
       },
       winopts = {
