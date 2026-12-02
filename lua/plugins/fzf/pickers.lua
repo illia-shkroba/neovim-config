@@ -320,7 +320,6 @@ function M.grep_cword_by_filetype(matching_filetypes)
 end
 
 ---@class DirectoriesInput
----@field cwd? string
 ---@field query? string
 
 ---@param directories_input? DirectoriesInput
@@ -329,7 +328,6 @@ function M.directories(directories_input)
   directories_input = directories_input or {}
 
   fzf.files {
-    cwd = directories_input.cwd,
     query = directories_input.query,
     winopts = {
       title = " Directories ",
@@ -337,7 +335,6 @@ function M.directories(directories_input)
     actions = vim.tbl_deep_extend("keep", {
       ["alt-space"] = function(_, opts)
         M.directories_cwd {
-          cwd = directories_input.cwd,
           query = opts.last_query,
         }
       end,
@@ -359,7 +356,6 @@ function M.directories_cwd(directories_input)
   directories_input = directories_input or {}
 
   fzf.files {
-    cwd = directories_input.cwd,
     query = directories_input.query,
     winopts = {
       title = " Directories (cwd) ",
@@ -367,7 +363,6 @@ function M.directories_cwd(directories_input)
     actions = vim.tbl_deep_extend("keep", {
       ["alt-space"] = function(_, opts)
         M.directories {
-          cwd = directories_input.cwd,
           query = opts.last_query,
         }
       end,
