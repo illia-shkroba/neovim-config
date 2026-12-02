@@ -1,5 +1,3 @@
-local utils = require "utils"
-
 return {
   "ibhagwan/fzf-lua",
   dependencies = { "nvim-tree/nvim-web-devicons" },
@@ -7,15 +5,16 @@ return {
   config = function()
     local fzf = require "fzf-lua"
     local fzf_defaults = (require "fzf-lua.defaults").defaults
-    local win = require "fzf-lua.win"
-    local path = require "fzf-lua.path"
     local fzf_utils = require "fzf-lua.utils"
+    local path = require "fzf-lua.path"
     local pickers = require "plugins.fzf.pickers"
     local register = require "text.register"
     local scratch = require "scratch"
     local scratch_register = require "scratch.register"
     local scratch_tmux = require "scratch.tmux"
     local status = require "status"
+    local utils = require "utils"
+    local win = require "fzf-lua.win"
     local window = require "window"
 
     local function args(selected, opts)
