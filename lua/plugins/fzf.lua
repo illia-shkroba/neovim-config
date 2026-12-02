@@ -367,6 +367,36 @@ return {
             ["ctrl-z"] = { fn = fzf.actions.git_stash_drop, reload = true },
           },
         },
+        hunks = {
+          actions = {
+            ["alt-r"] = {
+              fn = function(_, opts)
+                local call_opts = vim.deepcopy(opts.__call_opts or {})
+                call_opts.ref, call_opts.cmd = nil, nil
+                opts.__call_fn(call_opts)
+              end,
+              header = "all",
+            },
+            ["alt-s"] = {
+              fn = function(_, opts)
+                local call_opts = vim.deepcopy(opts.__call_opts or {})
+                call_opts.ref = ""
+                call_opts.cmd =
+                  "git --no-pager diff --cached --color=always {ref1} {ref} {file}"
+                opts.__call_fn(call_opts)
+              end,
+              header = "staged",
+            },
+            ["alt-u"] = {
+              fn = function(_, opts)
+                local call_opts = vim.deepcopy(opts.__call_opts or {})
+                call_opts.ref, call_opts.cmd = "", nil
+                opts.__call_fn(call_opts)
+              end,
+              header = "unstaged",
+            },
+          },
+        },
         status = {
           actions = {
             ["ctrl-x"] = fzf.actions.file_split,

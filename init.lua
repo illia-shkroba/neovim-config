@@ -1181,6 +1181,7 @@ local function set_bindings()
     { desc = "List treesitter symbols for current buffer" }
   )
   vim.keymap.set("n", [[<leader>ff]], fzf.files, { desc = "List files" })
+  vim.keymap.set("n", [[<leader>fh]], fzf.git_hunks, { desc = "Git hunks" })
   vim.keymap.set(
     "n",
     [[<leader>fp]],
