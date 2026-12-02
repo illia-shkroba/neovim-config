@@ -338,9 +338,7 @@ return {
   },
   {
     flow = function()
-      local listed = true
-      local scratch = false
-      local buffer_ = vim.api.nvim_create_buf(listed, scratch)
+      local buffer_ = vim.api.nvim_create_buf(true, false)
 
       vim.cmd.sbuffer(buffer_)
       buffer.as_temporary(buffer_)

@@ -127,8 +127,8 @@ local function set_filetypes()
   ---@return vim.filetype.maptbl
   local function if_in_chart(filetype)
     ---@type vim.filetype.mapfn
-    local function match(path)
-      if vim.fs.root(path, "Chart.yaml") then
+    local function match(path_)
+      if vim.fs.root(path_, "Chart.yaml") then
         return filetype
       end
     end
@@ -635,8 +635,8 @@ local function set_bindings()
   end
 
   local function close_window_to_last_accessed()
-    local windows = vim.tbl_filter(function(window)
-      return vim.api.nvim_win_get_config(window).relative == ""
+    local windows = vim.tbl_filter(function(window_)
+      return vim.api.nvim_win_get_config(window_).relative == ""
     end, vim.api.nvim_tabpage_list_wins(0))
 
     if #windows > 1 then
@@ -647,10 +647,10 @@ local function set_bindings()
 
   vim.keymap.set("n", [[<leader>B]], function()
     local buffer_ = vim.api.nvim_get_current_buf()
-    local path = vim.api.nvim_buf_get_name(buffer_)
-    if #path > 0 and vim.uv.fs_stat(path) then
-      vim.fs.rm(path)
-      vim.notify("Removed file: " .. path, vim.log.levels.INFO)
+    local path_ = vim.api.nvim_buf_get_name(buffer_)
+    if #path_ > 0 and vim.uv.fs_stat(path_) then
+      vim.fs.rm(path_)
+      vim.notify("Removed file: " .. path_, vim.log.levels.INFO)
     end
     close_window_to_last_accessed()
     if vim.api.nvim_buf_is_valid(buffer_) then

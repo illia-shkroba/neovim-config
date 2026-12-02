@@ -50,9 +50,7 @@ end
 
 ---@return integer
 function M.open()
-  local listed = false
-  local scratch = true
-  local buffer_ = vim.api.nvim_create_buf(listed, scratch)
+  local buffer_ = vim.api.nvim_create_buf(false, true)
   vim.cmd.sbuffer(buffer_)
 
   vim.cmd.clearjumps()
