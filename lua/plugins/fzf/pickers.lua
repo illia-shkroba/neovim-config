@@ -157,24 +157,39 @@ M.directories_actions = {
     fzf.actions.zoxide_cd({ absolute_path_from_entry(selected[1], opts) }, opts)
   end,
   ["ctrl-t"] = function(selected, opts)
-    opts.scope = "tab"
-    for _, e in ipairs(selected) do
+    local paths = absolute_paths_from_entries(selected, opts)
+
+    for _, path_ in ipairs(paths) do
       vim.cmd.tabedit()
-      fzf.actions.zoxide_cd({ absolute_path_from_entry(e, opts) }, opts)
+      vim.cmd("tcd " .. vim.fn.fnameescape(path_))
+    end
+
+    if #paths > 0 then
+      vim.system(vim.list_extend({ "zoxide", "add", "--" }, paths))
     end
   end,
   ["ctrl-v"] = function(selected, opts)
-    opts.scope = "local"
-    for _, e in ipairs(selected) do
+    local paths = absolute_paths_from_entries(selected, opts)
+
+    for _, path_ in ipairs(paths) do
       vim.cmd.vnew()
-      fzf.actions.zoxide_cd({ absolute_path_from_entry(e, opts) }, opts)
+      vim.cmd("lcd " .. vim.fn.fnameescape(path_))
+    end
+
+    if #paths > 0 then
+      vim.system(vim.list_extend({ "zoxide", "add", "--" }, paths))
     end
   end,
   ["ctrl-x"] = function(selected, opts)
-    opts.scope = "local"
-    for _, e in ipairs(selected) do
+    local paths = absolute_paths_from_entries(selected, opts)
+
+    for _, path_ in ipairs(paths) do
       vim.cmd.new()
-      fzf.actions.zoxide_cd({ absolute_path_from_entry(e, opts) }, opts)
+      vim.cmd("lcd " .. vim.fn.fnameescape(path_))
+    end
+
+    if #paths > 0 then
+      vim.system(vim.list_extend({ "zoxide", "add", "--" }, paths))
     end
   end,
 }
