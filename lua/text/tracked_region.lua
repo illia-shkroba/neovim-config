@@ -93,13 +93,32 @@ function M.refresh(tracked)
   local line_begin = mark_begin[1] + 1
   local column_begin = mark_begin[2]
 
-  -- If `substitute_linewise` deletes the trailing lines, then "begin" is placed
-  -- past the last line and origin edits at the buffer's end drift it further.
-  if tracked.region.type_ == "line" then
-    new_line_end = math.min(
+  local line_count = vim.api.nvim_buf_line_count(tracked.region.buffer_number)
+
+  -- If `substitute_linewise` or origin edits delete the trailing lines, then
+  -- the extmarks are placed past the last line.
+  if tracked.region.type_ == "char" then
+    local last_column =
+      clamp_column(tracked.region.buffer_number, line_count, math.huge)
+
+    if line_begin > line_count then
+      line_begin, column_begin = line_count, last_column
+    end
+
+    if new_line_end > line_count then
+      new_line_end, new_column_end = line_count, last_column - 1
+    end
+
+    new_column_end = clamp_column(
+      tracked.region.buffer_number,
       new_line_end,
-      vim.api.nvim_buf_line_count(tracked.region.buffer_number)
-    )
+      new_column_end + 1
+    ) - 1
+  else
+    if new_line_end > line_count then
+      new_line_end, new_column_end = line_count, tracked.region.column_end
+    end
+
     line_begin = math.min(line_begin, new_line_end + 1)
   end
 
