@@ -31,8 +31,12 @@ local released_metatable = {
 ---@param column integer 0-based.
 ---@return integer
 local function clamp_column(buffer_number, line, column)
-  local line_text =
-    vim.api.nvim_buf_get_lines(buffer_number, line - 1, line, true)[1]
+  local line_text = vim.api.nvim_buf_get_lines(
+    buffer_number,
+    line - 1,
+    line,
+    false
+  )[1] or ""
   return math.max(0, math.min(column, #line_text))
 end
 
@@ -88,6 +92,16 @@ function M.refresh(tracked)
 
   local line_begin = mark_begin[1] + 1
   local column_begin = mark_begin[2]
+
+  -- If `substitute_linewise` deletes the trailing lines, then "begin" is placed
+  -- past the last line and origin edits at the buffer's end drift it further.
+  if tracked.region.type_ == "line" then
+    new_line_end = math.min(
+      new_line_end,
+      vim.api.nvim_buf_line_count(tracked.region.buffer_number)
+    )
+    line_begin = math.min(line_begin, new_line_end + 1)
+  end
 
   -- If origin edits drifted the extmarks so "begin" lands after "end", the
   -- region has collapsed. Then, insert at "begin" so `substitute_charwise`
