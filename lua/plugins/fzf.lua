@@ -31,9 +31,11 @@ return {
       end
     end
 
-    -- Switch to the `files` picker with the current query.
-    local function to_files(_, opts)
-      fzf.files { query = opts.last_query }
+    -- Switch to another picker with the current query.
+    local function switch_to(picker)
+      return function(_, opts)
+        picker { query = opts.last_query }
+      end
     end
 
     -- Windows of a tab that get an entry in the `tabs` picker list.
@@ -267,7 +269,8 @@ return {
       },
       buffers = {
         actions = {
-          ["alt-t"] = to_files,
+          ["alt-r"] = switch_to(fzf.oldfiles),
+          ["alt-t"] = switch_to(fzf.files),
           ["alt-z"] = { fn = wipeout_buffers, reload = true },
           ["ctrl-x"] = fzf.actions.file_split,
           ["ctrl-y"] = args,
@@ -323,6 +326,8 @@ return {
       files = {
         actions = {
           ["alt-n"] = pickers.yank_paths,
+          ["alt-r"] = switch_to(fzf.oldfiles),
+          ["alt-u"] = switch_to(fzf.buffers),
           ["alt-space"] = function(_, opts)
             local cwd_only = not opts.__cwd_only
             opts.__call_fn(vim.tbl_deep_extend("keep", {
@@ -482,7 +487,8 @@ return {
       },
       oldfiles = {
         actions = {
-          ["alt-t"] = to_files,
+          ["alt-t"] = switch_to(fzf.files),
+          ["alt-u"] = switch_to(fzf.buffers),
           ["ctrl-y"] = args,
           ["ctrl-z"] = {
             fn = pickers.remove_file,

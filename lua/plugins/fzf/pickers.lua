@@ -224,7 +224,19 @@ local function grep_by_filetype(
 
   mode = mode or "escaped"
 
+  -- Switch to a file picker, using the grep search (if any) as its query.
+  local function switch_to(file_picker)
+    return function(_, opts)
+      local file_query = search and vim.split(search, "\n")[1]
+        or opts.last_query
+      file_picker { query = file_query }
+    end
+  end
+
   local actions = {
+    ["alt-r"] = switch_to(fzf.oldfiles),
+    ["alt-t"] = switch_to(fzf.files),
+    ["alt-u"] = switch_to(fzf.buffers),
     ["alt-p"] = function(_, grep_opts)
       M.rg_filetypes {
         winopts = {
