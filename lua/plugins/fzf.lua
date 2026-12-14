@@ -64,6 +64,21 @@ return {
       return position
     end
 
+    -- Move the cursor by tabs from the current entry.
+    local function goto_tab(step)
+      return function(selected, opts)
+        -- `tabs` entries are prefixed with "<tabnr>\t<tabh>\t<winid>)".
+        local tabh = tonumber((selected[1] or ""):match "(%d+)\t%d+%)")
+
+        if tabh and vim.api.nvim_tabpage_is_valid(tabh) then
+          local tabnr = vim.api.nvim_tabpage_get_number(tabh)
+          opts.__locate_pos = tab_position(
+            math.max(1, math.min(tabnr + step, #vim.api.nvim_list_tabpages()))
+          )
+        end
+      end
+    end
+
     ---@param selected string[]
     ---@return boolean?
     local function edit_register(selected)
@@ -573,6 +588,8 @@ return {
       tabs = {
         show_unlisted = true,
         actions = {
+          ["alt-j"] = { fn = goto_tab(1), reload = true },
+          ["alt-k"] = { fn = goto_tab(-1), reload = true },
           ["alt-z"] = { fn = close_tabs, reload = true },
           ["ctrl-x"] = fzf.actions.file_split,
           ["ctrl-z"] = { fn = fzf.actions.buf_del, reload = true },
