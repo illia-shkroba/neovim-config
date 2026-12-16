@@ -42,7 +42,10 @@ return {
     local function displayed_windows(tabh)
       return vim.tbl_filter(function(window_)
         local buffer = vim.api.nvim_win_get_buf(window_)
-        return vim.api.nvim_buf_is_loaded(buffer)
+        -- Ignore floating windows including `fzf`'s `tabs` picker.
+        -- Floating windows have `relative == "editor"`.
+        return vim.api.nvim_win_get_config(window_).relative == ""
+          and vim.api.nvim_buf_is_loaded(buffer)
           and vim.bo[buffer].filetype ~= "qf"
       end, vim.api.nvim_tabpage_list_wins(tabh))
     end
