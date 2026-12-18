@@ -518,4 +518,20 @@ function M.git_recent_branches()
   })
 end
 
+---@return nil
+function M.quickfix()
+  fzf.quickfix {
+    locate = true,
+    __locate_pos = math.max(1, vim.fn.getqflist({ idx = 0 }).idx),
+  }
+end
+
+---@return nil
+function M.loclist()
+  fzf.loclist {
+    locate = true,
+    __locate_pos = math.max(1, vim.fn.getloclist(0, { idx = 0 }).idx),
+  }
+end
+
 return M

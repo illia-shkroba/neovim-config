@@ -1155,7 +1155,7 @@ local function set_bindings()
   vim.keymap.set(
     "n",
     [[<leader>fl]],
-    fzf.loclist,
+    pickers.loclist,
     { desc = "List location list" }
   )
   vim.keymap.set("n", [[<leader>fR]], function()
@@ -1188,7 +1188,12 @@ local function set_bindings()
     fzf.filetypes,
     { desc = "List filetypes" }
   )
-  vim.keymap.set("n", [[<leader>fq]], fzf.quickfix, { desc = "List quickfix" })
+  vim.keymap.set(
+    "n",
+    [[<leader>fq]],
+    pickers.quickfix,
+    { desc = "List quickfix" }
+  )
   vim.keymap.set("n", [[<leader>fr]], fzf.oldfiles, { desc = "List old files" })
   vim.keymap.set(
     "n",
