@@ -1,5 +1,5 @@
 return {
-  url = "https://codeberg.org/andyg/leap.nvim",
+  url = "https://git.disroot.org/andyg/leap.nvim",
   config = function()
     local leap = require "leap"
     local leap_user = require "leap.user"

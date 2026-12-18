@@ -513,9 +513,9 @@ local function set_bindings()
 
   -- leap
   vim.keymap.set(
-    { "n", "o" },
+    { "n", "v", "o" },
     [[<C-z>]],
-    require("leap.remote").action,
+    require("leap.visit").visit,
     { desc = "Perform remote action with Leap" }
   )
   vim.keymap.set(
@@ -546,7 +546,7 @@ local function set_bindings()
     if vim.fn.pumvisible() == 1 then
       return completion.completion_expr()
     else
-      return [[<Esc>:lua require("leap.remote").action()<CR>]]
+      return [[<Esc>:lua require("leap.visit").visit()<CR>]]
     end
   end, {
     expr = true,
