@@ -233,8 +233,29 @@ local function set_bindings()
   vim.keymap.set("n", [[<leader>aR]], function()
     local buffer_ = scratch.open()
     vim.opt_local.statusline = "args " .. status.statusline
+
     vim.api.nvim_buf_set_lines(buffer_, 0, 1, false, vim.fn.argv())
     vim.api.nvim_win_set_cursor(0, { vim.fn.argidx() + 1, 0 })
+
+    vim.keymap.set("n", [[ZP]], function()
+      local lines = vim.api.nvim_buf_get_lines(buffer_, 0, -1, true)
+
+      pcall(vim.cmd.argdelete, "*")
+
+      for _, line in ipairs(lines) do
+        vim.cmd.argadd(line)
+      end
+
+      vim.cmd.argdedupe()
+    end, {
+      buffer = buffer_,
+      desc = "Load scratch buffer's text into the arguments list",
+    })
+    vim.keymap.set("n", [[ZO]], [[ZPZB]], {
+      buffer = buffer_,
+      remap = true,
+      desc = "Load scratch buffer's text into the arguments list and close scratch window",
+    })
   end, { desc = "Paste args in a scratch window" })
   vim.keymap.set("n", [[<leader>as]], vim.cmd.sall, { desc = "sall" })
 
