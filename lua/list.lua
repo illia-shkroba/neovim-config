@@ -56,7 +56,7 @@ function with_list.get_title(list)
 end
 
 function with_list.set_title(list, title)
-  list.set(list.get(), "r", { title = title })
+  list.set({}, "a", { title = title })
 end
 
 function with_list.dump(list)
