@@ -1472,6 +1472,30 @@ local function set_bindings()
     desc = [[Paste buffer's text into register "s, and close window]],
   })
 
+  -- repeat
+  local last ---@type vim.event.cmdatom.data?
+  vim.api.nvim_create_autocmd("CmdAtom", {
+    callback = function(ev)
+      local motion = ev.data.moved or ev.match == "motion"
+      if
+        motion and not (ev.data.changed or ev.data.lhs == "<leader><leader>")
+      then
+        last = ev.data
+      end
+    end,
+  })
+  vim.keymap.set("n", "<leader><leader>", function()
+    vim.schedule(function()
+      if last then
+        vim.api.nvim_feedkeys(
+          last.keys or last.lhs,
+          last.keys and "n" or "m",
+          false
+        )
+      end
+    end)
+  end)
+
   -- search
   ---@param opts { type: "quickfix"|"location" }
   ---@return nil
