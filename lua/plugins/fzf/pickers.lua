@@ -519,6 +519,14 @@ function M.git_recent_branches()
 end
 
 ---@return nil
+function M.args()
+  fzf.args {
+    locate = true,
+    __locate_pos = math.max(1, vim.fn.argidx() + 1),
+  }
+end
+
+---@return nil
 function M.quickfix()
   fzf.quickfix {
     locate = true,

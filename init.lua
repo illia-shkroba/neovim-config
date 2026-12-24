@@ -1111,7 +1111,7 @@ local function set_bindings()
     },
     { expr = true, desc = "Search in buffers" }
   )
-  vim.keymap.set("n", [[<leader>fa]], fzf.args, { desc = "Args" })
+  vim.keymap.set("n", [[<leader>fa]], pickers.args, { desc = "Args" })
   vim.keymap.set("n", [[<leader>fb]], fzf.buffers, { desc = "List buffers" })
   vim.keymap.set(
     "n",
