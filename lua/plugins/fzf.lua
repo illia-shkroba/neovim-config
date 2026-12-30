@@ -212,7 +212,7 @@ return {
       },
       keymap = {
         fzf = {
-          ["alt-a"] = win.toggle_fullscreen,
+          ["alt-s"] = win.toggle_fullscreen,
           ["alt-e"] = "ignore",
         },
       },
@@ -401,7 +401,7 @@ return {
               end,
               header = "all",
             },
-            ["alt-s"] = {
+            ["alt-h"] = {
               fn = function(_, opts)
                 local call_opts = vim.deepcopy(opts.__call_opts or {})
                 call_opts.ref = ""
@@ -543,7 +543,7 @@ return {
       },
       spellcheck = {
         actions = {
-          ["alt-s"] = fzf.actions.spell_suggest,
+          ["alt-h"] = fzf.actions.spell_suggest,
         },
       },
       search_history = {
