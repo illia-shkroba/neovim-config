@@ -49,10 +49,10 @@ return {
       select.select_textobject("@assignment.inner", "textobjects")
     end, { desc = "Inside assignment" })
 
-    vim.keymap.set({ "o", "v" }, "a,", function()
+    vim.keymap.set({ "o", "v" }, "au", function()
       select.select_textobject("@parameter.outer", "textobjects")
     end, { desc = "Around parameter" })
-    vim.keymap.set({ "o", "v" }, "i,", function()
+    vim.keymap.set({ "o", "v" }, "iu", function()
       select.select_textobject("@parameter.inner", "textobjects")
     end, { desc = "Inside parameter" })
 
@@ -158,20 +158,20 @@ return {
       move.goto_previous_end("@assignment.outer", "textobjects")
     end, { desc = "Previous assignment end" })
 
-    vim.keymap.set({ "n", "v", "o" }, "],", function()
+    vim.keymap.set({ "n", "v", "o" }, "]u", function()
       move.goto_next_start("@parameter.inner", "textobjects")
     end, { desc = "Next parameter start" })
-    vim.keymap.set({ "n", "v", "o" }, "[,", function()
+    vim.keymap.set({ "n", "v", "o" }, "[u", function()
       move.goto_previous_start("@parameter.inner", "textobjects")
     end, { desc = "Previous parameter start" })
 
     -- swap keymaps
     local swap = require "nvim-treesitter-textobjects.swap"
 
-    vim.keymap.set("n", ">,", function()
+    vim.keymap.set("n", "<leader>il", function()
       swap.swap_next("@parameter.inner", "textobjects")
     end, { desc = "Swap parameter with next" })
-    vim.keymap.set("n", "<,", function()
+    vim.keymap.set("n", "<leader>ih", function()
       swap.swap_previous("@parameter.inner", "textobjects")
     end, { desc = "Swap parameter with previous" })
 
