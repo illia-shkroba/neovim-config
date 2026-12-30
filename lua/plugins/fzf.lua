@@ -275,6 +275,9 @@ return {
               fzf.actions.file_edit(selected, opts)
             end
           end,
+          ["alt-r"] = switch_to(fzf.oldfiles),
+          ["alt-t"] = switch_to(fzf.files),
+          ["alt-u"] = switch_to(fzf.buffers),
           ["ctrl-x"] = fzf.actions.file_split,
           ["ctrl-z"] = { fn = fzf.actions.arg_del, reload = true },
         },
@@ -287,6 +290,7 @@ return {
       },
       buffers = {
         actions = {
+          ["alt-a"] = switch_to(fzf.args),
           ["alt-r"] = switch_to(fzf.oldfiles),
           ["alt-t"] = switch_to(fzf.files),
           ["alt-z"] = { fn = wipeout_buffers, reload = true },
@@ -343,6 +347,7 @@ return {
       },
       files = {
         actions = {
+          ["alt-a"] = switch_to(fzf.args),
           ["alt-n"] = pickers.yank_paths,
           ["alt-r"] = switch_to(fzf.oldfiles),
           ["alt-u"] = switch_to(fzf.buffers),
@@ -505,6 +510,7 @@ return {
       },
       oldfiles = {
         actions = {
+          ["alt-a"] = switch_to(fzf.args),
           ["alt-r"] = function(_, opts)
             fzf.oldfiles { cwd = vim.fn.getcwd(), query = opts.last_query }
           end,
