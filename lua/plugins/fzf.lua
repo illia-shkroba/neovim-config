@@ -511,8 +511,11 @@ return {
       oldfiles = {
         actions = {
           ["alt-a"] = switch_to(fzf.args),
-          ["alt-r"] = function(_, opts)
-            fzf.oldfiles { cwd = vim.fn.getcwd(), query = opts.last_query }
+          ["alt-space"] = function(_, opts)
+            opts.__call_fn(vim.tbl_extend("keep", {
+              cwd_only = not opts.cwd_only,
+              resume = true,
+            }, opts.__call_opts or {}))
           end,
           ["alt-t"] = switch_to(fzf.files),
           ["alt-u"] = switch_to(fzf.buffers),
