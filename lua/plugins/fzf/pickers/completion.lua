@@ -35,6 +35,10 @@ function M.completion(cursor_begin, prioritize_init)
   }
 
   local function paste(text)
+    -- Close the undo block before pasting. Borrowed from `:help undo-break`.
+    local buffer = vim.bo[completed_region.buffer_number]
+    buffer.undolevels = buffer.undolevels
+
     local pasted_region = region.substitute(completed_region, { text })
 
     vim.api.nvim_buf_set_mark(
