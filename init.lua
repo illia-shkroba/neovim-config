@@ -200,6 +200,23 @@ local function set_bindings()
 
     vim.notify("Args emptied", vim.log.levels.INFO)
   end, { desc = "argdelete *" })
+  vim.keymap.set("n", [[<leader>aG]], function()
+    if vim.fn.arglistid() == 0 then
+      vim.notify("Already using global args", vim.log.levels.INFO)
+      return
+    end
+
+    local names = vim.iter(vim.fn.argv()):map(vim.fn.fnameescape):totable()
+
+    vim.cmd.argglobal()
+    pcall(vim.cmd.argdelete, "*")
+
+    if #names > 0 then
+      vim.cmd.argadd(names)
+    end
+
+    vim.notify("Global args replaced with local args", vim.log.levels.INFO)
+  end, { desc = "Make local args global" })
   vim.keymap.set("n", [[<leader>ag]], function()
     vim.cmd.argglobal()
     vim.notify("Global args restored", vim.log.levels.INFO)
@@ -242,8 +259,8 @@ local function set_bindings()
 
       pcall(vim.cmd.argdelete, "*")
 
-      for _, line in ipairs(lines) do
-        vim.cmd.argadd(line)
+      if #lines > 0 then
+        vim.cmd.argadd(lines)
       end
 
       vim.cmd.argdedupe()
