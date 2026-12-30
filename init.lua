@@ -2085,6 +2085,19 @@ local function set_autocommands()
       vim.hl.hl_op { higroup = "Visual", timeout = 300 }
     end,
   })
+  vim.api.nvim_create_autocmd("User", {
+    pattern = {
+      "FugitiveIndex",
+      "FugitiveObject",
+      "FugitivePager",
+      "FugitiveStageBlob",
+    },
+    callback = function(ev)
+      for _, mode in ipairs { "n", "v" } do
+        pcall(vim.keymap.del, mode, ".", { buffer = ev.buf })
+      end
+    end,
+  })
 end
 set_autocommands()
 
