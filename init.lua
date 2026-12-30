@@ -262,13 +262,13 @@ local function set_bindings()
   -- case
   vim.keymap.set(
     { "n", "v" },
-    [[<leader>~c]],
+    [[<leader>ic]],
     operator.expr { function_ = case.to_camel },
     { expr = true, desc = "Format selection to camel case" }
   )
   vim.keymap.set(
     { "n", "v" },
-    [[<leader>~s]],
+    [[<leader>is]],
     operator.expr { function_ = case.to_snake },
     { expr = true, desc = "Format selection to snake case" }
   )
