@@ -505,6 +505,9 @@ return {
       },
       oldfiles = {
         actions = {
+          ["alt-r"] = function(_, opts)
+            fzf.oldfiles { cwd = vim.fn.getcwd(), query = opts.last_query }
+          end,
           ["alt-t"] = switch_to(fzf.files),
           ["alt-u"] = switch_to(fzf.buffers),
           ["ctrl-y"] = args,
