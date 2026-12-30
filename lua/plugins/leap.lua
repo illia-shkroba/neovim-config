@@ -5,8 +5,8 @@ return {
     local leap_user = require "leap.user"
 
     leap.opts.vim_opts["go.ignorecase"] = true
-    leap.opts.safe_labels = "sfnutrhjklx"
-    leap.opts.labels = "abcdefghijklmnopqrstuvwxyz"
+    leap.opts.safe_labels = "jfkslhrutnx"
+    leap.opts.labels = "jfkdls;ahgurieowmntvypcbxqz"
 
     leap_user.set_repeat_keys("<C-n>", "<C-p>", {
       -- If set to true, the keys will work like the native
