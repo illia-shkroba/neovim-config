@@ -1688,12 +1688,12 @@ local function set_bindings()
       vim.cmd.tabclose()
     end
   end, { desc = "Update tab's buffers and close" })
-  vim.keymap.set("n", [[<leader>tT]], function()
+  vim.keymap.set("n", [[<leader>th]], function()
     for _ = 1, vim.v.count1 do
       vim.cmd "-tabmove"
     end
   end, { desc = "Move tab left" })
-  vim.keymap.set("n", [[<leader>tt]], function()
+  vim.keymap.set("n", [[<leader>tl]], function()
     for _ = 1, vim.v.count1 do
       vim.cmd "+tabmove"
     end
