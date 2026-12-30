@@ -85,6 +85,7 @@ end
 function M.bind_substitute_origin(substitute_origin_input)
   local tracked =
     tracked_region.from_region(substitute_origin_input.origin_region)
+  local previous_origin_window = substitute_origin_input.origin_window_number
 
   vim.api.nvim_create_autocmd("BufWipeout", {
     buf = substitute_origin_input.binding_buffer_number,
@@ -142,11 +143,48 @@ function M.bind_substitute_origin(substitute_origin_input)
   local function highlight()
     tracked_region.highlight(tracked)
   end
-  ---@return nil
-  local function focus_origin()
-    tracked_region.refresh(tracked)
 
-    local cursor = vim.api.nvim_win_get_cursor(vim.api.nvim_get_current_win())
+  ---@alias OnMissingAction "split"|"reuse"
+
+  ---@param opts { on_missing: OnMissingAction }
+  ---@return integer
+  local function ensure_origin(opts)
+    local origin_buffer = tracked.region.buffer_number
+    if
+      vim.api.nvim_win_is_valid(previous_origin_window)
+      and vim.api.nvim_win_get_buf(previous_origin_window) == origin_buffer
+    then
+      return previous_origin_window
+    end
+
+    local scratch_window = vim.api.nvim_get_current_win()
+    if opts.on_missing == "reuse" then
+      vim.api.nvim_win_set_buf(scratch_window, origin_buffer)
+      return scratch_window
+    end
+
+    -- Enter the new window to make it last accessed.
+    local origin_window = vim.api.nvim_open_win(origin_buffer, true, {
+      split = "below",
+      win = scratch_window,
+    })
+    vim.api.nvim_set_current_win(scratch_window)
+
+    return origin_window
+  end
+
+  ---@alias ScratchAction "keep"|"close"
+
+  ---@param opts { scratch: ScratchAction }
+  ---@return integer
+  local function focus_origin(opts)
+    local scratch_window = vim.api.nvim_get_current_win()
+    local cursor = vim.api.nvim_win_get_cursor(scratch_window)
+    local origin_window = ensure_origin {
+      on_missing = opts.scratch == "close" and "reuse" or "split",
+    }
+
+    tracked_region.refresh(tracked)
 
     local scratch_line, scratch_column = cursor[1], cursor[2]
 
@@ -173,46 +211,31 @@ function M.bind_substitute_origin(substitute_origin_input)
       math.max(0, math.min(scratch_column + column_offset, #line_text - 1))
 
     -- Add current cursor position in the origin window to a jumplist.
-    vim.api.nvim_win_call(
-      substitute_origin_input.origin_window_number,
-      function()
-        vim.cmd "normal! m'"
-      end
-    )
+    vim.api.nvim_win_call(origin_window, function()
+      vim.cmd "normal! m'"
+    end)
 
-    vim.api.nvim_win_set_cursor(
-      substitute_origin_input.origin_window_number,
-      { origin_line, origin_column }
-    )
+    vim.api.nvim_win_set_cursor(origin_window, { origin_line, origin_column })
 
-    vim.api.nvim_set_current_win(substitute_origin_input.origin_window_number)
+    vim.api.nvim_set_current_win(origin_window)
 
     fix_marks()
     highlight()
-  end
-  ---@return nil
-  local function close_scratch()
-    local scratch_window = vim.api.nvim_get_current_win()
 
-    if
-      vim.api.nvim_win_is_valid(substitute_origin_input.origin_window_number)
-    then
-      focus_origin()
-      vim.api.nvim_win_close(scratch_window, true)
-    elseif vim.api.nvim_buf_is_valid(tracked.region.buffer_number) then
-      vim.api.nvim_win_set_buf(scratch_window, tracked.region.buffer_number)
-    else
-      vim.notify("No origin buffer.", vim.log.levels.INFO)
+    if opts.scratch == "close" and scratch_window ~= origin_window then
       vim.api.nvim_win_close(scratch_window, true)
     end
+
+    return origin_window
   end
 
   vim.keymap.set("n", [[ZP]], function()
-    if not vim.api.nvim_buf_is_valid(tracked.region.buffer_number) then
-      vim.notify("No origin buffer.", vim.log.levels.INFO)
+    if not tracked_region.is_valid(tracked) then
+      vim.notify("No origin region.", vim.log.levels.INFO)
       return
     end
 
+    previous_origin_window = ensure_origin { on_missing = "split" }
     tracked_region.substitute(tracked, scratch_lines())
 
     fix_marks()
@@ -222,8 +245,8 @@ function M.bind_substitute_origin(substitute_origin_input)
     desc = "Paste scratch buffer's text back to the origin buffer in place of the selected lines by motion",
   })
   vim.keymap.set("n", [[ZT]], function()
-    if not vim.api.nvim_buf_is_valid(tracked.region.buffer_number) then
-      vim.notify("No origin buffer.", vim.log.levels.INFO)
+    if not tracked_region.is_valid(tracked) then
+      vim.notify("No origin region.", vim.log.levels.INFO)
       return
     end
 
@@ -241,19 +264,18 @@ function M.bind_substitute_origin(substitute_origin_input)
 
     tracked_region.substitute(tracked, scratch_lines())
 
-    fix_marks()
-    highlight()
-
-    close_scratch()
+    previous_origin_window = focus_origin { scratch = "close" }
   end, {
     buffer = substitute_origin_input.binding_buffer_number,
     desc = "Paste scratch buffer's text back to the origin buffer in place of its whole contents, enter origin buffer and close scratch window",
   })
   vim.keymap.set("n", [[ZD]], function()
-    if not vim.api.nvim_buf_is_valid(tracked.region.buffer_number) then
-      vim.notify("No origin buffer.", vim.log.levels.INFO)
+    if not tracked_region.is_valid(tracked) then
+      vim.notify("No origin region.", vim.log.levels.INFO)
       return
     end
+
+    previous_origin_window = ensure_origin { on_missing = "split" }
 
     tracked_region.substitute(tracked, {})
 
@@ -263,10 +285,12 @@ function M.bind_substitute_origin(substitute_origin_input)
     desc = "Delete lines selected by motion in the origin buffer",
   })
   vim.keymap.set("n", [[ZE]], function()
-    if not vim.api.nvim_buf_is_valid(tracked.region.buffer_number) then
-      vim.notify("No origin buffer.", vim.log.levels.INFO)
+    if not tracked_region.is_valid(tracked) then
+      vim.notify("No origin region.", vim.log.levels.INFO)
       return
     end
+
+    previous_origin_window = ensure_origin { on_missing = "split" }
 
     local lines = tracked_region.lines(tracked)
 
@@ -282,25 +306,38 @@ function M.bind_substitute_origin(substitute_origin_input)
     desc = "Read origin buffer lines selected by motion in place of the scratch buffer's text",
   })
   vim.keymap.set("n", [[ZI]], function()
-    if
-      vim.api.nvim_win_is_valid(substitute_origin_input.origin_window_number)
-    then
-      focus_origin()
-    else
-      vim.notify("No origin window.", vim.log.levels.INFO)
+    if not tracked_region.is_valid(tracked) then
+      vim.notify("No origin region.", vim.log.levels.INFO)
+      return
     end
+
+    previous_origin_window = focus_origin { scratch = "keep" }
   end, {
     buffer = substitute_origin_input.binding_buffer_number,
     desc = "Enter origin window and restore '[ and '] marks",
   })
 
-  vim.keymap.set("n", [[ZB]], close_scratch, {
+  vim.keymap.set("n", [[ZB]], function()
+    if not tracked_region.is_valid(tracked) then
+      vim.notify("No origin region.", vim.log.levels.INFO)
+      return
+    end
+
+    previous_origin_window = focus_origin { scratch = "close" }
+  end, {
     buffer = substitute_origin_input.binding_buffer_number,
     desc = [[Close scratch window and enter origin window]],
   })
-  vim.keymap.set("n", [[ZO]], [[ZPZB]], {
+  vim.keymap.set("n", [[ZO]], function()
+    if not tracked_region.is_valid(tracked) then
+      vim.notify("No origin region.", vim.log.levels.INFO)
+      return
+    end
+
+    tracked_region.substitute(tracked, scratch_lines())
+    previous_origin_window = focus_origin { scratch = "close" }
+  end, {
     buffer = substitute_origin_input.binding_buffer_number,
-    remap = true,
     desc = [[Paste buffer's text into origin window, enter origin window and close scratch window]],
   })
 end

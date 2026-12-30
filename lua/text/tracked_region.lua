@@ -56,8 +56,8 @@ local function delete_marks(tracked)
 end
 
 ---@param tracked TrackedRegion
----@return nil
-function M.refresh(tracked)
+---@return integer[], integer[]
+local function marks(tracked)
   local mark_begin = vim.api.nvim_buf_get_extmark_by_id(
     tracked.region.buffer_number,
     namespace,
@@ -70,6 +70,28 @@ function M.refresh(tracked)
     tracked.mark_end,
     {}
   )
+
+  return mark_begin, mark_end
+end
+
+---@param tracked TrackedRegion
+---@return boolean
+function M.is_valid(tracked)
+  if
+    M.released(tracked)
+    or not vim.api.nvim_buf_is_loaded(tracked.region.buffer_number)
+  then
+    return false
+  end
+
+  local mark_begin, mark_end = marks(tracked)
+  return #mark_begin > 0 and #mark_end > 0
+end
+
+---@param tracked TrackedRegion
+---@return nil
+function M.refresh(tracked)
+  local mark_begin, mark_end = marks(tracked)
 
   -- If `substitute_linewise` is called with a region having `line_begin = 1`
   -- and an empty `target`, then resulting `Region` will have `line_end = 0`.
