@@ -7,12 +7,18 @@ vim.opt_local.softtabstop = 4
 vim.opt_local.tabstop = 4
 
 local function venv_path()
-  return vim.fs.find({ "env", "venv", ".env", ".venv" }, {
-    path = vim.api.nvim_buf_get_name(0),
-    upward = true,
-    stop = vim.uv.os_homedir(),
-    type = "directory",
-  })[1] or vim.env.VIRTUAL_ENV
+  local function find(path)
+    return vim.fs.find({ "env", "venv", ".env", ".venv" }, {
+      path = path,
+      upward = true,
+      stop = vim.uv.os_homedir(),
+      type = "directory",
+    })[1]
+  end
+
+  return find(vim.api.nvim_buf_get_name(0))
+    or find(vim.fn.getcwd())
+    or vim.env.VIRTUAL_ENV
 end
 
 local function venv_bin(name)
