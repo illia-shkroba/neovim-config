@@ -47,11 +47,15 @@ vim.keymap.set("n", [[<leader><CR>]], function()
 end, { buffer = true, desc = "Run current buffer" })
 vim.keymap.set("n", [[<leader><Tab>]], function()
   vim.cmd.update()
-  vim.cmd.new()
 
-  vim.cmd.terminal(venv_bin "ipython" .. " --no-banner -i #:S")
+  local ipython = venv_bin "ipython"
+  local repl = vim.fn.executable(ipython) == 1 and ipython .. " --no-banner"
+    or venv_bin "python"
+
+  vim.cmd.new()
+  vim.cmd.terminal(repl .. " -i #:S")
   vim.cmd.startinsert()
-end, { buffer = true, desc = "Load current buffer to ipython" })
+end, { buffer = true, desc = "Load current buffer in a Python REPL" })
 
 vim.b.undo_ftplugin = (vim.b.undo_ftplugin and vim.b.undo_ftplugin .. "|" or "")
   .. "setl efm< et< mp< sw< sts< ts<"
