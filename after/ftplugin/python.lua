@@ -6,21 +6,18 @@ vim.opt_local.shiftwidth = 4
 vim.opt_local.softtabstop = 4
 vim.opt_local.tabstop = 4
 
-local function find_venv()
+local function venv_path()
   return vim.fs.find({ "env", "venv", ".env", ".venv" }, {
     path = vim.api.nvim_buf_get_name(0),
     upward = true,
     stop = vim.uv.os_homedir(),
     type = "directory",
-  })[1]
+  })[1] or vim.env.VIRTUAL_ENV
 end
 
 local function venv_bin(name)
-  local venv = find_venv()
-  if not venv then
-    return name
-  end
-  return vim.fs.joinpath(venv, "bin", name)
+  local venv = venv_path()
+  return venv and vim.fs.joinpath(venv, "bin", name) or name
 end
 
 vim.treesitter.start()
@@ -40,20 +37,23 @@ vim.keymap.set(
 )
 vim.keymap.set("n", [[<leader><CR>]], function()
   vim.cmd.update()
-  vim.cmd.new()
 
-  vim.cmd.terminal(venv_bin "python" .. " #:S")
+  local command = vim.fn.shellescape(venv_bin "python", true)
+
+  vim.cmd.new()
+  vim.cmd.terminal(command .. " #:S")
   vim.cmd.startinsert()
 end, { buffer = true, desc = "Run current buffer" })
 vim.keymap.set("n", [[<leader><Tab>]], function()
   vim.cmd.update()
 
   local ipython = venv_bin "ipython"
-  local repl = vim.fn.executable(ipython) == 1 and ipython .. " --no-banner"
-    or venv_bin "python"
+  local command = vim.fn.executable(ipython) == 1
+      and vim.fn.shellescape(ipython, true) .. " --no-banner"
+    or vim.fn.shellescape(venv_bin "python", true)
 
   vim.cmd.new()
-  vim.cmd.terminal(repl .. " -i #:S")
+  vim.cmd.terminal(command .. " -i #:S")
   vim.cmd.startinsert()
 end, { buffer = true, desc = "Load current buffer in a Python REPL" })
 
