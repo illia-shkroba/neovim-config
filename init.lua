@@ -1197,7 +1197,7 @@ local function set_bindings()
     { desc = "List location list" }
   )
   vim.keymap.set("n", [[<leader>fR]], function()
-    fzf.oldfiles { cwd = vim.fn.getcwd() }
+    fzf.oldfiles { cwd_only = true }
   end, { desc = "List old files under cwd" })
   vim.keymap.set(
     "n",
